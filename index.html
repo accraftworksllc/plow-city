@@ -255,7 +255,7 @@ const VEH={
  blower:{n:'Rotary Snowblower',p:16000,rk:3,len:52,wid:26,bw:46,spd:80,acc:130,push:9,salt:1500,fuel:260,burn:2,st:.62,col:'#2f7fd8',t:'blower',thr:96,d:'Chews through banks and throws snow far off the road. Slow and thirsty.'},
  jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still. Burns fuel like crazy.'},
  vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.5,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass.'},
- hyper:{n:'Hyper Blower X',p:40000,rk:0,elite:1,len:54,wid:26,bw:56,spd:700,acc:800,push:30,salt:1000,inf:1,fuel:500,burn:1.5,st:.8,agile:700,col:'#00c8ff',t:'blower',thr:140,vanish:1,d:'Throws snow clear off the map, never runs out of salt, and goes incredibly fast. Hold on tight.'}};
+ hyper:{n:'Hyper Blower X',p:40000,rk:0,elite:1,len:54,wid:26,bw:56,spd:700,acc:800,push:30,salt:1000,inf:1,fuel:500,burn:1.5,st:.65,agile:400,col:'#00c8ff',t:'blower',thr:140,vanish:1,d:'Throws snow clear off the map, never runs out of salt, and goes incredibly fast. Hold on tight.'}};
 const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'},{k:'brine',n:'Salt formula',d:'Treated salt brine: each level makes salt last 40% longer, melt snow 30% faster and work better in deep cold'}];
 const UCOST=[600,1400,2800,5200];
 const RANKS=[[0,'Rookie'],[5,'Operator'],[12,'Senior Operator'],[22,'Foreman'],[35,'Superintendent']];
@@ -873,10 +873,10 @@ function updatePlayer(dt){
  if(!thr&&!brk)vf-=Math.sign(vf)*Math.min(Math.abs(vf),45*dt);
  if(vf>0)vf=Math.max(0,vf-P.drag*dt);
  vf=clamp(vf,-maxS*.42,maxS);
- vl*=Math.exp(-dt*15*mu*(d.agile?3:1));
- P.steer+=(inp.steer-P.steer)*Math.min(1,dt*(inp.steer===0?6:d.agile?9:3.2));
- const ms=d.st/(1+Math.abs(vf)/(d.agile||150)),wb=d.len*(d.agile?.4:.6);
- const yaw=vf/wb*Math.tan(P.steer*ms)*(d.agile?1:Math.min(1,.4+mu*.75));
+ vl*=Math.exp(-dt*15*mu*(d.agile?2:1));
+ P.steer+=(inp.steer-P.steer)*Math.min(1,dt*(inp.steer===0?6:d.agile?6:3.2));
+ const ms=d.st/(1+Math.abs(vf)/(d.agile||150)),wb=d.len*(d.agile?.5:.6);
+ const yaw=vf/wb*Math.tan(P.steer*ms)*(d.agile?Math.min(1,.7+mu*.4):Math.min(1,.4+mu*.75));
  const na=P.a+yaw*dt;fx=Math.cos(na);fy=Math.sin(na);
  const nvx=fx*vf-fy*vl,nvy=fy*vf+fx*vl,nx=P.x+nvx*dt,ny=P.y+nvy*dt;
  {const tr=treeAtPts(nx,ny,na,d);if(tr&&Math.abs(vf)>10)knockTree(tr)}
