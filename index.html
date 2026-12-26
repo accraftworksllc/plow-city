@@ -256,7 +256,7 @@ const VEH={
  jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still. Burns fuel like crazy.'},
  vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.5,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass.'},
  hyper:{n:'Hyper Blower X',p:40000,rk:0,elite:1,len:54,wid:26,bw:56,spd:700,acc:800,push:30,salt:1000,inf:1,fuel:500,burn:1.5,st:.8,agile:700,col:'#00c8ff',t:'blower',thr:140,vanish:1,d:'Throws snow clear off the map, never runs out of salt, and goes incredibly fast. Hold on tight.'}};
-const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'}];
+const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'},{k:'brine',n:'Salt formula',d:'Treated salt brine: each level makes salt last 40% longer, melt snow 30% faster and work better in deep cold'}];
 const UCOST=[600,1400,2800,5200];
 const RANKS=[[0,'Rookie'],[5,'Operator'],[12,'Senior Operator'],[22,'Foreman'],[35,'Superintendent']];
 const rankOf=rep=>{let k=0;RANKS.forEach((r,i)=>{if(rep>=r[0])k=i});return k};
@@ -266,7 +266,7 @@ const SITES={mall:{n:'Mega Mall Lot',d:'One giant shopping-center parking lot: r
  grocery:{n:'Grocery Store Lot',d:'A busy supermarket lot with shoppers coming and going all night and cart corrals everywhere. Heavy equipment, double pay, double fines.'}};
 const PL=k=>CITIES[k]||SITES[k]||CITIES.grid;
 const isSite=k=>!!SITES[k];
-const sitesOpen=()=>!!(S&&Object.values(S.up).every(l=>l>=4));
+const sitesOpen=()=>!!(S&&['engine','blade','hopper','tank','tires','lights'].every(k=>S.up[k]>=4));
 const CITIES={grid:{n:'Maple Grove',d:'Classic small-town grid. Even blocks and a couple of main avenues. A good place to learn.'},
  downtown:{n:'Iron Harbor',d:'Dense downtown. Short blocks, lots of intersections and main roads, tall towers and heavier traffic.'},
  suburb:{n:'Pine Hollow',d:'Sprawling suburbs. Long blocks, dead ends and T-intersections, wooded greenways, and lots of parked cars.'},
@@ -277,7 +277,7 @@ const KEY='plowcity_v1',OKEY='plowcity_opt';
 let S=null,OPT={mute:false,zoom:1,limit:0};
 try{const o=JSON.parse(localStorage.getItem(OKEY));if(o)OPT=Object.assign(OPT,o)}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem(OKEY,JSON.stringify(OPT))}catch(e){}};
-function freshSave(){return{v:1,city:'grid',seed:(Math.random()*1e9)|0,day:1,money:1500,rep:0,owned:['pickup'],sel:'pickup',up:{engine:0,blade:0,hopper:0,tank:0,tires:0,lights:0},st:{shifts:0,earned:0,tons:0,best:0,jobs:0},brief:null}}
+function freshSave(){return{v:1,city:'grid',seed:(Math.random()*1e9)|0,day:1,money:1500,rep:0,owned:['pickup'],sel:'pickup',up:{engine:0,blade:0,hopper:0,tank:0,tires:0,lights:0,brine:0},st:{shifts:0,earned:0,tons:0,best:0,jobs:0},brief:null}}
 // career save: localStorage first, plus a small cookie copy and a copy/paste save code as backups
 const careerCode=o=>{const c=Object.assign({},o,{brief:null});return'PLOW1:'+btoa(unescape(encodeURIComponent(JSON.stringify(c))))};
 const fromCode=str=>{try{str=String(str).trim();if(!str.startsWith('PLOW1:'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(str.slice(6)))));return o&&o.v===1&&typeof o.day==='number'?o:null}catch(e){return null}};
@@ -570,7 +570,7 @@ function newSession(mode){
  G={mode,storm,t:0,rt:0,rate:0,fallen:storm.pre,ap:65,apS:0,apN:0,cm:0,cl:0,L:{piece:0,jobs:0,contracts:0,dump:0,crew:0,fuel:0,salt:0,repair:0,claims:0,bonus:0,tips:0,tow:0,tickets:0,ins:0,saltB:0,iceB:0,fines:0,flights:0},tickets:0,insN:0,saltC:0,tows:[],haul:[],planes:[],landed:0,diverted:0,incur:0,maxPile:0,corral:0,earlyDone:0,mult:C.site?2:1,apMin:65,freed:0,cleared:0,goals:[],
   jobs:[],jdone:0,jfail:0,nextJob:mode==='career'?30:45,cars:[],crew:[],amb:[],parts:[],msgs:[],inc:0,moved:0,cr:0,dark:darkAt(storm.start),paused:false,over:false,
   acc:{sim:0,cond:0,hud:0,stuck:0},stuckN:0,shake:0,fl:{},tips:0,contracts:[],spinCd:0,disCd:0,
-  up:mode==='career'?S.up:mode==='free'?{engine:2,blade:2,hopper:2,tank:2,tires:2,lights:2}:{engine:0,blade:0,hopper:0,tank:0,tires:0,lights:0}};
+  up:mode==='career'?S.up:mode==='free'?{engine:2,blade:2,hopper:2,tank:2,tires:2,lights:2,brine:2}:{engine:0,blade:0,hopper:0,tank:0,tires:0,lights:0,brine:0}};
  C.parked.forEach((p,k)=>{p.bur=0;p.flag=0;p.cd=0;p.gone=false;p.towing=false;if(p.cells)for(const i of p.cells)parkCell[i]=k});lotLatch=new Uint8Array(N);
  for(let i=0;i<N;i++){const s=surf[i];snow[i]=s===4||s===7||s===8?0:storm.pre*(s===0?1.15:1)*(.8+R()*.4);ice[i]=0;salt[i]=0}
  if(mode==='demo'){for(let i=0;i<N;i++)if(scl[i])snow[i]*=1.6}
@@ -1109,14 +1109,14 @@ function update(dt){
  cam.z+=(zb*(1-.18*sp)-cam.z)*Math.min(1,dt*2);
 }
 function simTick(dt){
- const st=G.storm,fall=G.rate*dt,frz=st.frz&&G.rate>0?.0016*dt:0,tf=saltTF(st.temp);
+ const st=G.storm,fall=G.rate*dt,frz=st.frz&&G.rate>0?.0016*dt:0,bl=(G.up&&G.up.brine)||0,tf=Math.min(1,saltTF(st.temp)+.1*bl)*(1+.3*bl),sdec=1/(1+.4*bl);
  G.fallen+=fall;
  for(let i=0;i<N;i++){
   const s=surf[i];if(s===4||s===7||s===8){px(i);continue}
   let d=lotLatch[i]?snow[i]:snow[i]+fall*(s===0?1.05:1);
   if(frz&&s!==0)ice[i]=Math.min(1,ice[i]+frz);
   const sl=salt[i];
-  if(sl>0){const m=Math.min(d,sl*.065*tf*dt);d-=m;if(ice[i]>0){const im=Math.min(ice[i],sl*.05*tf*dt);ice[i]-=im;if(scl[i]&&G.mode==='career')G.L.iceB+=im*.5}salt[i]=Math.max(0,sl-m*.025-.006*dt)}
+  if(sl>0){const m=Math.min(d,sl*.065*tf*dt);d-=m;if(ice[i]>0){const im=Math.min(ice[i],sl*.05*tf*dt);ice[i]-=im;if(scl[i]&&G.mode==='career')G.L.iceB+=im*.5}salt[i]=Math.max(0,sl-(m*.025+.006*dt)*sdec)}
   if(s===6&&d>0){d-=Math.min(d,(2+d*.05)*dt)}
   snow[i]=d;if(d>G.maxPile)G.maxPile=d;px(i);
  }
@@ -1496,7 +1496,7 @@ function helpScr(back){
  $('hwrap').innerHTML='<div class="ghead"><h2>How to play</h2><button class="btn sm alt" id="hBack">Back</button></div><div class="helpg">'+
  [['The job','Snow falls all shift. Keep the <b>main roads</b> clear first, then the local streets. Public approval rises when roads are clear and slowly drops when main roads get past about 2 inches, local streets past about 4 inches, or cars stay stuck. You cannot keep everything clear, so focus on the main roads. Dispatch warns you at 40 and again at 20; at zero you get pulled off the shift. Your average approval sets your star rating and pay.'],
   ['Plowing','Drop the blade and drive. A <b>straight</b> blade pushes a growing pile that slows you down. <b>Angle</b> it left or right to roll snow off to the side. Plow toward the curb, not into the next lane. Cars parked on the street during a snow emergency get ticketed: bury one in your windrow and you collect $40. If a moving car runs into you, it is on them: their insurance pays you $75, though your truck still takes the damage.'],
-  ['Salt and ice','Traffic packs unplowed snow into ice, which a blade barely scrapes. <b>Salt</b> melts the leftover snow and ice over time, but it gets weak in deep cold. Wintry-mix nights glaze roads with ice directly.'],
+  ['Salt and ice','Traffic packs unplowed snow into ice, which a blade barely scrapes. <b>Salt</b> melts the leftover snow and ice over time, but it gets weak in deep cold. The <b>Salt formula</b> upgrade makes it last longer, melt faster and hold up better in the cold. Wintry-mix nights glaze roads with ice directly.'],
   ['Public Works','Stop on the orange pad to refuel, refill salt and repair. Fuel, salt and repairs come out of your pay. You can swap to another vehicle you own while parked there.'],
   ['Dispatch calls','Ambulance and fire routes, stranded drivers, blocked intersections and resident complaints pop up. Follow the colored arrows and clear them before the timer runs out for a bonus.'],
   ['Ways to earn','Base wage plus a bonus for high approval. Piecework for snow you move off roads. Dispatch calls, including black-ice calls that need salt. A bonus for salting roads (each stretch pays again once its salt wears off) and for ice your salt melts off the roads. A bonus each time you fully clear a street, and tips from drivers you dig out. Up to 3 private lot contracts and 3 bonus goals per shift, and cash for snow dumped at the Snow Dump.'],
@@ -1525,6 +1525,7 @@ function makeBrief(){
  return{day:S.day,storm,contracts,crew:0,goals:gp.slice(0,3)};
 }
 function garage(tab){
+ if(S&&S.up&&S.up.brine==null)S.up.brine=0;
  if(!C||C.seed!==S.seed||C.style!==(S.city||'grid'))buildCity(S.seed,S.city||'grid');
  if(!G||G.mode!=='demo')newSession('demo');
  if(!S.brief||S.brief.day!==S.day){S.brief=makeBrief();persist()}
