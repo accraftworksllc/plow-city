@@ -852,6 +852,9 @@ const LIMITS=[0,15,20,25,30];
 const K={};
 function solidHit(x,y,a,d){const c=Math.cos(a),s=Math.sin(a),hl=d.len/2+3,hw=d.wid/2;
  for(const [lx,ly] of [[hl,-hw],[hl,hw],[-hl,-hw],[-hl,hw],[hl,0],[0,-hw],[0,hw],[-hl,0]]){const wx=x+c*lx-s*ly,wy=y+s*lx+c*ly;if(wx<2||wy<2||wx>WW-2||wy>WH-2)return true;if(solidAt(cellOf(wx,wy)))return true}return false}
+function solidPen(x,y,a,d){const c=Math.cos(a),s=Math.sin(a),hl=d.len/2+3,hw=d.wid/2;let n=0;
+ for(const [lx,ly] of [[hl,-hw],[hl,hw],[-hl,-hw],[-hl,hw],[hl,0],[0,-hw],[0,hw],[-hl,0],[hl*.5,-hw],[hl*.5,hw],[-hl*.5,-hw],[-hl*.5,hw]]){const wx=x+c*lx-s*ly,wy=y+s*lx+c*ly;if(wx<2||wy<2||wx>WW-2||wy>WH-2){n++;continue}if(solidAt(cellOf(wx,wy)))n++}return n}
+function unstick(d){for(let r=2;r<=24;r+=2)for(let k=0;k<12;k++){const an=k/12*6.283,x=P.x+Math.cos(an)*r,y=P.y+Math.sin(an)*r;if(solidPen(x,y,P.a,d)===0){P.x=x;P.y=y;return}}}
 function bump(imp){if(imp<45)return;P.dmg=Math.min(100,P.dmg+(imp-45)*.09);G.shake=Math.min(10,imp/18);sfx('crash',Math.min(1,imp/180))}
 function incident(o,txt,ap,cost){if(o.cd>G.t||G.mode==='demo')return;cost=Math.round(cost*(G.mult||1));o.cd=G.t+5;G.ap-=ap;G.L.claims+=cost;G.inc++;radio(txt+(cost?' (−'+fmt$(cost).replace('$','$')+' claim)':''),'bad')}
 function updatePlayer(dt){
@@ -880,10 +883,12 @@ function updatePlayer(dt){
  const na=P.a+yaw*dt;fx=Math.cos(na);fy=Math.sin(na);
  const nvx=fx*vf-fy*vl,nvy=fy*vf+fx*vl,nx=P.x+nvx*dt,ny=P.y+nvy*dt;
  {const tr=treeAtPts(nx,ny,na,d);if(tr&&Math.abs(vf)>10)knockTree(tr)}
- if(!solidHit(nx,ny,na,d)){P.x=nx;P.y=ny;P.a=na;P.vx=nvx;P.vy=nvy}
- else if(!solidHit(nx,P.y,na,d)){P.x=nx;P.a=na;P.vx=nvx*.7;P.vy=0}
- else if(!solidHit(P.x,ny,na,d)){P.y=ny;P.a=na;P.vy=nvy*.7;P.vx=0}
- else{bump(Math.abs(vf));P.vx=-nvx*.25;P.vy=-nvy*.25;if(!solidHit(P.x,P.y,na,d))P.a=na}
+ {const pen=(x,y,a)=>solidPen(x,y,a,d),p0=pen(P.x,P.y,P.a);let ok=false;
+  const tryM=(x,y,a,vx2,vy2)=>{const q=pen(x,y,a);if(q===0||(p0>0&&q<p0)){P.x=x;P.y=y;P.a=a;P.vx=vx2;P.vy=vy2;ok=true;return true}return false};
+  if(!tryM(nx,ny,na,nvx,nvy)){for(const a of [na,P.a]){if(tryM(nx,P.y,a,nvx*.9,0)||tryM(P.x,ny,a,0,nvy*.9))break}
+   if(!ok){const sx=-fy,sy=fx;for(const s2 of [1,-1])if(tryM(nx+sx*s2*2.5,ny+sy*s2*2.5,P.a,nvx*.6,nvy*.6))break}
+   if(!ok){bump(Math.abs(vf));P.vx=-nvx*.25;P.vy=-nvy*.25;if(pen(P.x,P.y,na)<=p0)P.a=na}}
+  if(pen(P.x,P.y,P.a)>0)unstick(d)}
  P.vf=vf;
  collideObjs();
  bladeWork(dt,vf);
