@@ -253,8 +253,8 @@ const VEH={
  tandem:{n:'Tandem Plow Truck',p:7500,rk:1,len:58,wid:24,bw:54,spd:160,acc:165,push:3.2,salt:4000,fuel:220,burn:1.4,st:.56,col:'#ff7a1a',t:'plow',d:'Wide blade and a huge salt hopper. The backbone of any fleet.'},
  loader:{n:'Wheel Loader',p:9500,rk:2,len:46,wid:26,bw:48,spd:100,acc:190,push:2.6,cap:2400,salt:1500,fuel:180,burn:1.2,st:.95,col:'#f2c230',t:'loader',d:'Scoops snow and loads it into its own haul truck, which drives it to the Snow Dump for cash and comes back. Great for lots, banks and intersections.'},
  blower:{n:'Rotary Snowblower',p:16000,rk:3,len:52,wid:26,bw:46,spd:80,acc:130,push:9,salt:1500,fuel:260,burn:2,st:.62,col:'#2f7fd8',t:'blower',thr:96,d:'Chews through banks and throws snow far off the road. Slow and thirsty.'},
- jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still. Burns fuel like crazy.'},
- vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.5,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass.'},
+ jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still, heats the street so new snow melts for a few minutes, and blows cars out of the way. Burns fuel like crazy.'},
+ vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.75,agile:400,wbk:.42,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass, with salt sprayers along the whole blade. Turns tighter than its size suggests.'},
  hyper:{n:'Hyper Blower X',p:40000,rk:0,elite:1,len:54,wid:26,bw:56,spd:700,acc:800,push:30,salt:1000,inf:1,fuel:500,burn:1.5,st:.65,agile:400,col:'#00c8ff',t:'blower',thr:140,vanish:1,d:'Throws snow clear off the map, never runs out of salt, and goes incredibly fast. Hold on tight.'}};
 const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'},{k:'brine',n:'Salt formula',d:'Treated salt brine: each level makes salt last 40% longer, melt snow 30% faster and work better in deep cold'}];
 const UCOST=[600,1400,2800,5200];
@@ -296,7 +296,7 @@ addEventListener('resize',resize);resize();
 
 // ---------- world state
 let C=null,G=null,P=null;
-let cellTile=new Int16Array(1),lotLatch=new Uint8Array(1),surf,scl,lotId,parkCell,snow,ice,salt,stamp,frameNo=1;
+let cellTile=new Int16Array(1),lotLatch=new Uint8Array(1),surf,scl,lotId,parkCell,snow,ice,salt,heat,stamp,frameNo=1;
 let snowCv,sctx,sImg,sD,sDirty=false,baseCv,miniBase,mainIdx,localIdx;
 const tileCond=new Float32Array(MW*MH),tileN=new Float32Array(MW*MH);
 const cellOf=(x,y)=>{const cx=clamp(x/CS|0,0,GW-1),cy=clamp(y/CS|0,0,GH-1);return cy*GW+cx};
@@ -525,7 +525,7 @@ function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=(n
 
 function buildCity(seed,style){
  genCity(seed,style);
- snow=new Float32Array(N);ice=new Float32Array(N);salt=new Float32Array(N);stamp=new Uint32Array(N);
+ snow=new Float32Array(N);ice=new Float32Array(N);salt=new Float32Array(N);heat=new Float32Array(N);stamp=new Uint32Array(N);
  snowCv=document.createElement('canvas');snowCv.width=GW;snowCv.height=GH;sctx=snowCv.getContext('2d');sImg=sctx.createImageData(GW,GH);sD=sImg.data;
  paintBase();
 }
@@ -538,6 +538,7 @@ function px(i){
  let a=d>.05?Math.min(1,d/1.6):0,r=247,g=250,b=255;
  if(d>7){const k=Math.min(1,(d-7)/35);r-=46*k;g-=38*k;b-=16*k}
  if(sl>.04){const k=Math.min(1,sl)*.65;if(a>0){r=r*(1-k)+168*k;g=g*(1-k)+158*k;b=b*(1-k)+146*k;a*=1-.3*k}if(a<.6){const w=.24*Math.min(1,sl),na=a+w*(1-a);r=(r*a+28*w*(1-a))/na;g=(g*a+34*w*(1-a))/na;b=(b*a+46*w*(1-a))/na;a=na}}
+ {const hh=heat[i];if(hh>.05&&a<.6){const w=.3*Math.min(1,hh),na=a+w*(1-a);r=(r*a+22*w*(1-a))/na;g=(g*a+24*w*(1-a))/na;b=(b*a+30*w*(1-a))/na;a=na}}
  if(ic>.03){const w=Math.min(.75,ic*.8)*(1-a*.5);if(w>0){const na=a+w*(1-a);r=(r*a+186*w*(1-a))/na;g=(g*a+212*w*(1-a))/na;b=(b*a+238*w*(1-a))/na;a=na}}
  sD[o]=r;sD[o+1]=g;sD[o+2]=b;sD[o+3]=a*255;
 }
@@ -572,7 +573,7 @@ function newSession(mode){
   acc:{sim:0,cond:0,hud:0,stuck:0},stuckN:0,shake:0,fl:{},tips:0,contracts:[],spinCd:0,disCd:0,
   up:mode==='career'?S.up:mode==='free'?{engine:2,blade:2,hopper:2,tank:2,tires:2,lights:2,brine:2}:{engine:0,blade:0,hopper:0,tank:0,tires:0,lights:0,brine:0}};
  C.parked.forEach((p,k)=>{p.bur=0;p.flag=0;p.cd=0;p.gone=false;p.towing=false;if(p.cells)for(const i of p.cells)parkCell[i]=k});lotLatch=new Uint8Array(N);
- for(let i=0;i<N;i++){const s=surf[i];snow[i]=s===4||s===7||s===8?0:storm.pre*(s===0?1.15:1)*(.8+R()*.4);ice[i]=0;salt[i]=0}
+ for(let i=0;i<N;i++){const s=surf[i];snow[i]=s===4||s===7||s===8?0:storm.pre*(s===0?1.15:1)*(.8+R()*.4);ice[i]=0;salt[i]=0;heat[i]=0}
  if(mode==='demo'){for(let i=0;i<N;i++)if(scl[i])snow[i]*=1.6}
  shadeAll();
  G.traffic=Math.max(6,storm.traffic+(C.style==='downtown'?6:C.style==='suburb'?-3:0));const nc=G.traffic+(mode==='demo'?4:0);for(let k=0;k<nc;k++)spawnCar(R);
@@ -878,7 +879,7 @@ function updatePlayer(dt){
  vf=clamp(vf,-maxS*.42,maxS);
  vl*=Math.exp(-dt*15*mu*(d.agile?2:1));
  P.steer+=(inp.steer-P.steer)*Math.min(1,dt*(inp.steer===0?6:d.agile?6:3.2));
- const ms=d.st/(1+Math.abs(vf)/(d.agile||150)),wb=d.len*(d.agile?.5:.6);
+ const ms=d.st/(1+Math.abs(vf)/(d.agile||150)),wb=d.len*(d.wbk||(d.agile?.5:.6));
  const yaw=vf/wb*Math.tan(P.steer*ms)*(d.agile?Math.min(1,.7+mu*.4):Math.min(1,.4+mu*.75));
  const na=P.a+yaw*dt;fx=Math.cos(na);fy=Math.sin(na);
  const nvx=fx*vf-fy*vl,nvy=fy*vf+fx*vl,nx=P.x+nvx*dt,ny=P.y+nvy*dt;
@@ -892,7 +893,13 @@ function updatePlayer(dt){
  P.vf=vf;
  collideObjs();
  bladeWork(dt,vf);
- if(P.salt&&P.saltKg>0&&Math.abs(vf)>8){const use=Math.min(P.saltKg,24*dt);if(!d.inf)P.saltKg-=use;const bx=P.x-fx*(d.len/2+8),by=P.y-fy*(d.len/2+8);const cells=[];for(let yy=by-34;yy<=by+34;yy+=CS)for(let xx=bx-34;xx<=bx+34;xx+=CS){if(Math.hypot(xx-bx,yy-by)>34)continue;const i=cellOf(xx,yy);if(!solidAt(i))cells.push(i)}for(const i of cells){if(salt[i]<.15&&scl[i]&&G.mode==='career'){G.L.saltB+=scl[i]===1?.006:.004;G.saltC++}salt[i]=Math.min(3,salt[i]+use*3/cells.length*Math.max(1,cells.length/20));mark(i)}if(Math.random()<.6)G.parts.push({x:bx+(Math.random()-.5)*30,y:by+(Math.random()-.5)*30,vx:0,vy:0,l:.35,s:1.2,salt:1})}
+ if(P.salt&&P.saltKg>0&&(Math.abs(vf)>8||(d.t==='jet'&&P.blade))){const cells=[];let bx,by;
+  if(d.t==='vplow'){const bw=P.bw,cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx;frameNo++;for(let k=1;k<=2;k++){const bx2=cx0-fx*(bw*.12+CS*k),by2=cy0-fy*(bw*.12+CS*k);for(let q=-bw/2;q<=bw/2;q+=CS*.75){const i=cellOf(bx2+rx*q,by2+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
+  else if(d.t==='jet'){const cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx,L2=d.len*2.2;bx=cx0+fx*L2*.5;by=cy0+fy*L2*.5;frameNo++;for(let dd=8;dd<L2;dd+=8){const w=8+dd*.38;for(let q=-w;q<=w;q+=8){const i=cellOf(cx0+fx*dd+rx*q,cy0+fy*dd+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
+  else{bx=P.x-fx*(d.len/2+8);by=P.y-fy*(d.len/2+8);for(let yy=by-34;yy<=by+34;yy+=CS)for(let xx=bx-34;xx<=bx+34;xx+=CS){if(Math.hypot(xx-bx,yy-by)>34)continue;const i=cellOf(xx,yy);if(!solidAt(i))cells.push(i)}}
+  if(cells.length){const use=Math.min(P.saltKg,24*dt*Math.max(1,cells.length/20));if(!d.inf)P.saltKg-=use;const per=use*3/cells.length;
+   for(const i of cells){if(salt[i]<.15&&scl[i]&&G.mode==='career'){G.L.saltB+=scl[i]===1?.006:.004;G.saltC++}salt[i]=Math.min(3,salt[i]+per);mark(i)}
+   if(Math.random()<.6){const i=cells[Math.floor(Math.random()*cells.length)];G.parts.push({x:(i&255)*CS+4,y:(i>>8)*CS+4,vx:0,vy:0,l:.35,s:1.2,salt:1})}}}
  if(P.salt&&P.saltKg<=0&&d.salt){P.salt=false;if(G.t-P.lowS>20){P.lowS=G.t;radio('Salt hopper empty. Refill at Public Works.','tip')}}
  packUnder(P.x,P.y,P.a,d.len,vf,dt,.02);
  P.fuel=Math.max(0,P.fuel-(d.t==='jet'&&P.blade?.5*dt:0)-(.03+.12*thr*Math.min(1,Math.abs(vf)/40+.3)+G.cr*.00002)*d.burn*dt);
@@ -930,7 +937,8 @@ function bladeWork(dt,vf){
  P.drag=0;G.cr*=.85;
  const d=P.d;if(!P.blade||P.tow>0)return;
  if(d.t==='jet'){const fx=Math.cos(P.a),fy=Math.sin(P.a),rx=-fy,ry=fx,cxp=P.x+fx*(d.len/2+5),cyp=P.y+fy*(d.len/2+5),L=d.len*2.2;let col=0;
-  for(let dd=6;dd<L;dd+=6){const w=8+dd*.38;for(let q=-w;q<=w;q+=6){const i=cellOf(cxp+fx*dd+rx*q,cyp+fy*dd+ry*q);if(solidAt(i))continue;const s2=snow[i];if(s2>.05){take(i,s2-.05);col+=s2-.05}if(ice[i]>0){ice[i]=0;mark(i)}}}
+  for(let dd=6;dd<L;dd+=6){const w=8+dd*.38;for(let q=-w;q<=w;q+=6){const i=cellOf(cxp+fx*dd+rx*q,cyp+fy*dd+ry*q);if(solidAt(i))continue;const s2=snow[i];if(s2>.05){take(i,s2-.05);col+=s2-.05}if(ice[i]>0){ice[i]=0;mark(i)}if(surf[i]!==0)heat[i]=Math.min(2,heat[i]+dt*5)}}
+  for(const c of G.cars){if(c.towing)continue;const qx=c.x-cxp,qy=c.y-cyp,al=qx*fx+qy*fy,lt=qx*rx+qy*ry;if(al<-6||al>L+10||Math.abs(lt)>18+al*.38)continue;const sd=lt>=0?1:-1,f=(1-al/(L+10)),nx2=c.x+(rx*sd*260+fx*90)*f*dt,ny2=c.y+(ry*sd*260+fy*90)*f*dt;if(!solidAt(cellOf(nx2,ny2))){c.x=nx2;c.y=ny2}c.spd=0;if(!(c.spin>0))c.spin=.35;if(c.stuck){c.stuck=false;c.sc=null}if(!G.fl.jetCar||G.t-G.fl.jetCar>15){G.fl.jetCar=G.t;radio('Jet blast! Cars are getting blown out of your way.','tip')}}
   G.cr=Math.max(G.cr,1800);G.moved+=col;if(Math.random()<.8){const q=.3+Math.random()*.7;G.parts.push({x:cxp+fx*L*q+(Math.random()-.5)*30,y:cyp+fy*L*q+(Math.random()-.5)*30,vx:fx*60+(Math.random()-.5)*40,vy:fy*60+(Math.random()-.5)*40,l:.7,s:3+Math.random()*3})}return}
  if(vf<3)return;
  const fx=Math.cos(P.a),fy=Math.sin(P.a),rx=-fy,ry=fx;
@@ -1120,8 +1128,9 @@ function simTick(dt){
   const s=surf[i];if(s===4||s===7||s===8){px(i);continue}
   let d=lotLatch[i]?snow[i]:snow[i]+fall*(s===0?1.05:1);
   if(frz&&s!==0)ice[i]=Math.min(1,ice[i]+frz);
+  const hh=heat[i];if(hh>0){const m=Math.min(d,fall*1.05+hh*.2*dt);d-=m;if(ice[i]>0)ice[i]=Math.max(0,ice[i]-hh*.1*dt);heat[i]=Math.max(0,hh-.01*dt)}
   const sl=salt[i];
-  if(sl>0){const m=Math.min(d,sl*.065*tf*dt);d-=m;if(ice[i]>0){const im=Math.min(ice[i],sl*.05*tf*dt);ice[i]-=im;if(scl[i]&&G.mode==='career')G.L.iceB+=im*.5}salt[i]=Math.max(0,sl-(m*.025+.006*dt)*sdec)}
+  if(sl>0){const m=Math.min(d,sl*.065*tf*dt);d-=m;if(ice[i]>0){const im=Math.min(ice[i],sl*.05*tf*dt);ice[i]-=im;if(scl[i]&&G.mode==='career')G.L.iceB+=im*.5}salt[i]=Math.max(0,sl-(m*.025+.006*dt)*sdec*(hh>0?.5:1))}
   if(s===6&&d>0){d-=Math.min(d,(2+d*.05)*dt)}
   snow[i]=d;if(d>G.maxPile)G.maxPile=d;px(i);
  }
@@ -1509,7 +1518,7 @@ function helpScr(back){
   ['Saving','Your shift saves automatically every 20 seconds and whenever you leave the app. Your career is also kept in a backup cookie, and the title screen has a <b>Save code</b> you can copy and paste to back up or move your career to another device. You can also tap <b>Save game now</b> in the pause menu. To continue later, open the game and tap <b>Resume shift</b> on the title screen. Career progress saves after every shift. Saves live in this browser on this device.'],
   ['Special job sites','Max out all 6 upgrades to unlock three giant job sites that fill the whole map: a <b>Mega Mall Lot</b>, an <b>Airport Runway</b> and a <b>Grocery Store Lot</b>. You get heavy-duty versions of every truck (bigger blades, buckets and hoppers), and pay and fines are doubled. At the airport, a flight lands every couple of minutes: get the runway at least 80% clear and get off it before the countdown ends, or the plane diverts and you are fined. Push snow into the yellow SNOW PILE ZONES, and watch out for cart corrals.'],
   ['Wheel loader and haul trucks','The loader comes with a haul truck that follows you. Whenever you stop, it pulls right up in front of your bucket. Tap <b>LOAD TRUCK</b> (G). About 4 buckets fill it, then it drives to the Snow Dump, gets paid and comes back. Tap <b>SEND TRUCK</b> with an empty bucket to send it early. Add up to 3 haul trucks in the Fleet tab so one is always waiting. A road crew with cones and flaggers works around the loader and turns traffic away so cars stay out of your work zone. With no truck nearby, DUMP drops the bucket on the ground.'],
-  ['Elite machines','Max out all 6 upgrades to buy three elite machines in the Fleet tab. The <b>Jet Snow Blaster</b> melts everything in front of it, even standing still, but burns fuel fast. The <b>Street V-Plow</b> has a V-blade as wide as the street and throws snow to both curbs. The <b>Hyper Blower X</b> throws snow clear off the map, never runs out of salt, and goes incredibly fast.'],
+  ['Elite machines','Max out all 6 upgrades to buy three elite machines in the Fleet tab. The <b>Jet Snow Blaster</b> melts everything in front of it, even standing still, blows cars out of the way and heats the street so new snow melts for a few minutes (salt lasts longer there too), but burns fuel fast. The <b>Street V-Plow</b> has a V-blade as wide as the street, throws snow to both curbs and salts its whole width. The <b>Hyper Blower X</b> throws snow clear off the map, never runs out of salt, and goes incredibly fast.'],
   ['Trees','Run into a tree and you knock it down (a small cleanup fee) instead of getting stuck.'],
   ['Tow trucks','Parked or stuck car in your way? Stop right next to it and tap <b>Call tow truck</b> (or press <b>Y</b>). A city tow truck drives in, hooks it and hauls it away, so you can plow that curb. Each tow costs $40 and up to 2 tow trucks can work at once. Stranded-driver calls can\'t be towed: plow those out.'],
   ['Stuck cars','A car with a red <b>!</b> is stuck in deep snow. Plow the road around it: drive up behind it, then swing around through the other lane and clear the stretch in front of it. You don\'t need to clear between the car and the curb. Once the road around it is mostly clear, the driver pulls away. Stranded-driver calls (orange <b>!</b>) work the same way and pay a bonus.'],
@@ -1631,7 +1640,7 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
-window.__pc={clearCell(i){snow[i]=0;ice[i]=0},dep(i,a){deposit(i,a)},step(n,dt){for(let k=0;k<n;k++)update(dt||1/30)},get G(){return G},get C(){return C},get cam(){return cam},get P(){return P},get S(){return S},surfAt(i){return surf[i]},act,K,inp};
+window.__pc={clearCell(i){snow[i]=0;ice[i]=0},dep(i,a){deposit(i,a)},step(n,dt){for(let k=0;k<n;k++)update(dt||1/30)},get G(){return G},get C(){return C},get cam(){return cam},get P(){return P},get S(){return S},surfAt(i){return surf[i]},saltAt(i){return salt[i]},heatAt(i){return heat[i]},snowAt(i){return snow[i]},cellAt(x,y){return cellOf(x,y)},spawnCarAt(x,y,a){const c={x,y,a,tx:x/64|0,ty:y/64|0,dx:1,dy:0,base:90,spd:0,col:'#3a5f8f',bus:false,stuck:false,job:false,cd:0,spin:0,len:26};G.cars.push(c);return c},act,K,inp};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S?{save:S}:{});
 const start=d=>{if(d&&d.save&&d.save.v===1){S=d.save;persist()}title();requestAnimationFrame(frame)};
