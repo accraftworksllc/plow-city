@@ -221,6 +221,7 @@ h3{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:0 0 6px}
   <p class="tag">Snow removal simulator. Run the night shift, keep the city moving, build your fleet.</p>
   <div id="tbtns"></div>
   <p class="tiny" id="tsave"></p>
+  <p class="tiny" id="tver" style="opacity:.75"></p>
 </div></section>
 
 <section id="garage" class="scr"><div class="wrap" id="gwrap"></div></section>
@@ -235,6 +236,7 @@ h3{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:0 0 6px}
 
 <script type="module">
 {
+const VERSION='1.40',VDATE='Dec 28, 2026';
 const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const fmt$=n=>(Math.round(n)<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -1547,6 +1549,7 @@ function title(){
  if(S)h+='<button class="btn'+(svOk?' alt':'')+'" id="tCont">Continue career · Day '+S.day+'</button>';
  h+='<button class="btn '+(S?'alt':'')+'" id="tNew">New career</button><button class="btn alt" id="tFree">Free plow</button><button class="btn alt" id="tCab">Cab view practice</button><button class="btn alt" id="tRef">⟳ Refresh game</button><button class="btn alt" id="tHelp">How to play</button><button class="btn alt" id="tCode">Save code</button>';
  b.innerHTML=h;
+ $('tver').textContent='Version '+VERSION+' · '+VDATE;
  $('tsave').textContent=S?RANKS[rankOf(S.rep)][1]+' · '+fmt$(S.money)+' in the bank · '+S.st.shifts+' shifts worked':'Your progress saves in this browser.';
  if(svOk)$('tRes').onclick=()=>resumeShift(SV);
  if(S)$('tCont').onclick=()=>{audioInit();garage('brief')};
@@ -1662,7 +1665,7 @@ function results(){
 }
 function openPause(){if(!G)return;G.paused=true;
  const free=G.mode==='free';
- $('pbox').innerHTML='<h2>Paused</h2>'+(free?'<p class="tiny">Swap to any vehicle:</p><div class="row">'+Object.entries(VEH).map(([k,v])=>'<button class="btn sm '+(P.k===k?'':'alt')+'" data-v="'+k+'">'+v.n+'</button>').join('')+'</div>':'')+
+ $('pbox').innerHTML='<h2>Paused</h2><p class="tiny" style="margin:-4px 0 0">Plow City version '+VERSION+'</p>'+(free?'<p class="tiny">Swap to any vehicle:</p><div class="row">'+Object.entries(VEH).map(([k,v])=>'<button class="btn sm '+(P.k===k?'':'alt')+'" data-v="'+k+'">'+v.n+'</button>').join('')+'</div>':'')+
  '<button class="btn" id="pRes">Resume</button><button class="btn alt" id="pSave">Save game now</button><button class="btn alt" id="pEm" '+(G.emUsed?'disabled':'')+'>'+(G.emUsed?(G.emEnd>G.t?'State of emergency in effect':'State of emergency already used this shift'):'Declare state of emergency')+'</button><button class="btn alt" id="pReset">Reset truck onto the street</button>'+(G.mode==='career'&&G.goals&&G.goals.length?'<div><p class="tiny" style="margin:0 0 4px">Bonus goals this shift</p>'+G.goals.map(id=>{const g=GOALS.find(x=>x.id===id);return'<p class="tiny" style="margin:2px 0;color:#dbe6f1">• '+esc(g.n)+' · '+fmt$(g.pay)+'</p>'}).join('')+'</div>':'')+'<button class="btn alt" id="pRef">⟳ Save and refresh game</button><button class="btn alt" id="pHelp">How to play</button><button class="btn alt" id="pSnd">Sound: '+(OPT.mute?'off':'on')+'</button><div><p class="tiny" style="margin:0 0 6px">Speed limiter</p><div class="row" style="margin:0">'+LIMITS.map(v=>'<button class="btn sm '+(OPT.limit===v?'':'alt')+'" data-lim="'+v+'">'+(v?v+' mph':'Off')+'</button>').join('')+'</div></div>'+(G.mode==='career'?'<button class="btn alt" id="pEnd">End shift now</button>':'')+'<button class="btn alt" id="pQuit">'+(G.mode==='career'?'Abandon shift (no pay)':'Quit to menu')+'</button>';
  $('pRes').onclick=closePause;$('pSave').onclick=e=>{saveShift();e.target.textContent='Saved ✓  (Resume from the title screen anytime)'};$('pEm').onclick=()=>{closePause();declareEmergency()};$('pReset').onclick=()=>{closePause();resetTruck()};$('pHelp').onclick=()=>helpScr('pause');$('pRef').onclick=refreshGame;
  $('pbox').querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{OPT.limit=+b.dataset.lim;saveOpt();openPause()});
