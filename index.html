@@ -255,14 +255,18 @@ const VEH={
  tandem:{n:'Tandem Plow Truck',p:7500,rk:1,len:58,wid:24,bw:54,spd:160,acc:165,push:3.2,salt:4000,fuel:220,burn:1.4,st:.56,col:'#ff7a1a',t:'plow',d:'Wide blade and a huge salt hopper. The backbone of any fleet.'},
  loader:{n:'Wheel Loader',p:9500,rk:2,len:46,wid:26,bw:48,spd:100,acc:190,push:2.6,cap:2400,salt:1500,fuel:180,burn:1.2,st:.95,col:'#f2c230',t:'loader',d:'Scoops snow and loads it into its own haul truck, which drives it to the Snow Dump for cash and comes back. Great for lots, banks and intersections.'},
  blower:{n:'Rotary Snowblower',p:16000,rk:3,len:52,wid:26,bw:46,spd:80,acc:130,push:9,salt:1500,fuel:260,burn:2,st:.62,col:'#2f7fd8',t:'blower',thr:96,d:'Chews through banks and throws snow far off the road. Slow and thirsty.'},
+ atv:{n:'ATV Plow',p:2500,rk:0,len:24,wid:15,bw:28,spd:200,acc:300,push:.6,salt:120,fuel:40,burn:.5,st:.8,col:'#3d8f3a',t:'plow',d:'A little four-wheeler with a mini blade. Zips through tight spots and parking lots, but deep snow stops it cold.'},
+ broom:{n:'Runway Broom',p:12000,rk:3,len:56,wid:24,bw:64,spd:150,acc:150,push:1.6,salt:2000,fuel:220,burn:1.3,st:.56,col:'#c9d0d6',t:'plow',broom:1,d:'A giant spinning brush. Sweeps the road down to bare pavement and knocks off ice, but bogs down in deep snow. Run it behind a plow.'},
+ towplow:{n:'Tow Plow',p:26000,rk:4,len:60,wid:24,bw:56,spd:150,acc:150,push:4.5,salt:6000,fuel:280,burn:1.7,st:.52,col:'#d9452b',t:'plow',tow:1,d:'A plow truck pulling a steerable trailer plow that swings out beside it. With the blade angled, it clears two full lanes at once.'},
  brine:{n:'Brine Tanker',p:8000,rk:2,len:54,wid:24,bw:110,spd:165,acc:170,push:1,salt:9000,fuel:220,burn:1.1,st:.56,col:'#2a7fbf',t:'brine',d:'No blade. A big tank of salt brine and a spray bar as wide as the street. Salts a whole road in one pass and works best ahead of a storm.'},
  wing:{n:'Wing Plow Truck',p:14000,rk:3,len:60,wid:24,bw:82,spd:155,acc:160,push:4,salt:4500,fuel:240,burn:1.5,st:.55,col:'#2f9e5a',t:'plow',wing:1,d:'A front plow plus a side wing blade. Clears a lane and a half in one pass.'},
  grader:{n:'Motor Grader',p:22000,rk:4,len:72,wid:24,bw:66,spd:120,acc:140,push:6,salt:1500,fuel:300,burn:1.6,st:.5,col:'#e5b51e',t:'plow',ice:1,d:'A long frame and a heavy steel blade. Scrapes packed ice right off the road and leaves almost nothing behind.'},
  melter:{n:'Snow Melter',p:35000,rk:0,elite:1,len:62,wid:28,bw:62,spd:110,acc:150,push:8,cap:7000,salt:2000,fuel:500,burn:2.2,st:.6,col:'#b0362b',t:'melter',d:'Scoops snow into an onboard melting tank and turns it into water as you drive. No dump runs needed: you get paid dump rates for every load it melts.'},
+ cat:{n:'Arctic Snowcat',p:45000,rk:0,elite:1,len:58,wid:30,bw:88,spd:240,acc:320,push:16,salt:4000,fuel:600,burn:1.8,st:.7,agile:350,tracks:1,col:'#e8e2d0',t:'plow',d:'Rubber tracks and a huge blade. Never slips on ice, never bogs down in deep snow, and drives over lawns like they are pavement.'},
  jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still, heats the street so new snow melts for a few minutes, and blows cars out of the way. Burns fuel like crazy.'},
  vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.75,agile:400,wbk:.42,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass, with salt sprayers along the whole blade. Turns tighter than its size suggests.'},
  hyper:{n:'Hyper Blower X',p:40000,rk:0,elite:1,len:54,wid:26,bw:56,spd:700,acc:800,push:30,salt:1000,inf:1,fuel:500,burn:1.5,st:.65,agile:400,col:'#00c8ff',t:'blower',thr:140,vanish:1,d:'Throws snow clear off the map, never runs out of salt, and goes incredibly fast. Hold on tight.'}};
-const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'},{k:'heat',n:'Heated blade',d:'Each level: blades scrape 50% more ice and leave 12% less snow behind'},{k:'armor',n:'Armor plating',d:'Each level: 15% less damage from crashes'},{k:'radio',n:'Dispatch radio',d:'Each level: calls give you 15% more time and pay 10% more'},{k:'eco',n:'Eco engine',d:'Each level: 12% less fuel burned'},{k:'brine',n:'Salt formula',d:'Treated salt brine: each level makes salt last 40% longer, melt snow 30% faster and work better in deep cold'}];
+const UPG=[{k:'engine',n:'Engine tune',d:'+8% speed and +15% pushing power'},{k:'blade',n:'Wider blade',d:'+10% blade width, +20% bucket size'},{k:'hopper',n:'Salt hopper',d:'+40% salt capacity'},{k:'tank',n:'Fuel tank',d:'+40% fuel capacity'},{k:'tires',n:'Tire chains',d:'+10% grip on snow and ice'},{k:'lights',n:'LED light bar',d:'+25% headlight reach'},{k:'heat',n:'Heated blade',d:'Each level: blades scrape 50% more ice and leave 12% less snow behind'},{k:'armor',n:'Armor plating',d:'Each level: 15% less damage from crashes'},{k:'radio',n:'Dispatch radio',d:'Each level: calls give you 15% more time and pay 10% more'},{k:'eco',n:'Eco engine',d:'Each level: 12% less fuel burned'},{k:'spinner',n:'Salt spinner control',d:'Each level: 12% less salt used for the same coverage'},{k:'crew',n:'Crew training',d:'Each level: crew trucks drive 10% faster and plow a wider path'},{k:'towing',n:'Tow contract',d:'Each level: tow fee 25% cheaper and tow trucks arrive 15% faster'},{k:'pr',n:'Public relations',d:'Each level: approval drops 10% slower'},{k:'haul',n:'Bigger haul trucks',d:'Each level: haul trucks carry 20% more snow'},{k:'brine',n:'Salt formula',d:'Treated salt brine: each level makes salt last 40% longer, melt snow 30% faster and work better in deep cold'}];
 const UCOST=[600,1400,2800,5200];
 const RANKS=[[0,'Rookie'],[5,'Operator'],[12,'Senior Operator'],[22,'Foreman'],[35,'Superintendent']];
 const rankOf=rep=>{let k=0;RANKS.forEach((r,i)=>{if(rep>=r[0])k=i});return k};
@@ -685,13 +689,13 @@ function updateCrew(dt){
   const tp=lanePt(o.tx,o.ty,o.dx,o.dy);let vx=tp.x-o.x,vy=tp.y-o.y,dist=Math.hypot(vx,vy);
   if(dist<10){o.wd=0;const [ndx,ndy]=nextDir(o,(x,y,d)=>(C.rc[y*MW+x]===1?4:0)+tileScore(x,y)*.8+Math.random()*3+(d[0]===o.dx&&d[1]===o.dy?1:0)+(o.id%2&&C.rc[y*MW+x]===2?2:0));o.tx+=ndx;o.ty+=ndy;o.dx=ndx;o.dy=ndy;continue}
   const dep=snow[cellOf(o.x,o.y)];
-  let tgt=105*clamp(1-dep/40,.5,1);
+  let tgt=105*(1+.1*((G&&G.up&&G.up.crew)||0))*clamp(1-dep/40,.5,1);
   o.spd+=(tgt-o.spd)*Math.min(1,dt*2);
   const ta=Math.atan2(vy,vx);let da=ta-o.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;o.a+=da*Math.min(1,dt*6);
   o.x+=vx/dist*o.spd*dt;o.y+=vy/dist*o.spd*dt;
   if(o.spd<5)continue;
   const fx=Math.cos(o.a),fy=Math.sin(o.a),rx=-fy,ry=fx;let got=0;frameNo++;
-  const kn=C.site?8:5,fw=C.site?30:22;for(let k=-kn;k<=kn;k++){const i=cellOf(o.x+fx*fw+rx*k*4.2,o.y+fy*22+ry*k*4.2);if(stamp[i]===frameNo||solidAt(i))continue;stamp[i]=frameNo;const d=snow[i]-.4;if(d>0){snow[i]=.4;got+=d;mark(i)}if(ice[i]>0){ice[i]=Math.max(0,ice[i]-.02);mark(i)}}
+  const kn=(C.site?8:5)+((G&&G.up&&G.up.crew)||0),fw=C.site?30:22;for(let k=-kn;k<=kn;k++){const i=cellOf(o.x+fx*fw+rx*k*4.2,o.y+fy*22+ry*k*4.2);if(stamp[i]===frameNo||solidAt(i))continue;stamp[i]=frameNo;const d=snow[i]-.4;if(d>0){snow[i]=.4;got+=d;mark(i)}if(ice[i]>0){ice[i]=Math.max(0,ice[i]-.02);mark(i)}}
   if(got>0){depositSafe(o.x+fx*14+rx*(C.site?44:31),o.y+fy*14+ry*(C.site?44:31),o.x+fx*14+rx*14,o.y+fy*14+ry*14,got,false);if(Math.random()<.5)spray(o.x+fx*14+rx*31,o.y+fy*14+ry*31,rx*60+fx*o.spd*.3,ry*60+fy*o.spd*.3,1)}
   if(G.rate>0||G.storm.frz){for(let k=0;k<3;k++){const i=cellOf(o.x-fx*24+(Math.random()-.5)*26,o.y-fy*24+(Math.random()-.5)*26);if(!solidAt(i)&&surf[i]!==0)salt[i]=Math.min(2,salt[i]+dt*6)}}
  }
@@ -712,7 +716,7 @@ function updateAmb(dt){
 }
 
 
-const TOW_FEE=40;
+const TOW_BASE=40;const towFee=()=>Math.round(TOW_BASE*(1-.25*((G&&G.up&&G.up.towing)||0)));
 function towTarget(){if(!P||!G.tows)return null;let best=null,bd=95;
  for(const o of C.parked){if(o.gone||o.towing)continue;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}}
  for(const o of G.cars){if(!o.stuck||o.job||o.towing)continue;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}}
@@ -725,8 +729,8 @@ function callTow(){
  const tt=nearRoadTile(o.x,o.y),st=edgeTile(tt,7),path=bfs(st,tt);if(!path){radio('The tow truck could not find a route.','tip');return}
  const nx=path[1]||path[0],dx=Math.sign(nx[0]-st[0])||1,dy=Math.sign(nx[1]-st[1]);const p=lanePt(st[0],st[1],dx,dy);
  o.towing=true;G.tows.push({x:p.x,y:p.y,a:Math.atan2(dy,dx),path,pi:1,dx,dy,spd:0,st:'go',tgt:o,len:40,cd:0});
- if(G.mode==='career')G.L.tow+=TOW_FEE;
- radio('City tow truck on its way to '+streetAt(tt[0],tt[1])+(G.mode==='career'?' ('+fmt$(TOW_FEE)+' fee)':'')+'.','tip');sfx('radio');hud();
+ if(G.mode==='career')G.L.tow+=towFee();
+ radio('City tow truck on its way to '+streetAt(tt[0],tt[1])+(G.mode==='career'?' ('+fmt$(towFee())+' fee)':'')+'.','tip');sfx('radio');hud();
 }
 function updateTows(dt){
  for(const o of G.tows){
@@ -734,7 +738,7 @@ function updateTows(dt){
    if(o.pi>=o.path.length){if(o.st==='go')o.st='approach';else{o.done=true;continue}}
    else{const [tx,ty]=o.path[o.pi];const tp=lanePt(tx,ty,o.dx,o.dy);const vx=tp.x-o.x,vy=tp.y-o.y,dist=Math.hypot(vx,vy);
     if(dist<10){o.pi++;if(o.pi<o.path.length){const [nx,ny]=o.path[o.pi];o.dx=Math.sign(nx-tx);o.dy=Math.sign(ny-ty)}}
-    else{const dep=snow[cellOf(o.x,o.y)];let tgt=150*clamp(1-dep/40,.4,1);if(blockedAhead(o,o.len+20))tgt*=.15;o.spd+=(tgt-o.spd)*Math.min(1,dt*2);const ta=Math.atan2(vy,vx);let da=ta-o.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;o.a+=da*Math.min(1,dt*7);o.x+=vx/dist*o.spd*dt;o.y+=vy/dist*o.spd*dt}}
+    else{const dep=snow[cellOf(o.x,o.y)];let tgt=150*(1+.15*((G&&G.up&&G.up.towing)||0))*clamp(1-dep/40,.4,1);if(blockedAhead(o,o.len+20))tgt*=.15;o.spd+=(tgt-o.spd)*Math.min(1,dt*2);const ta=Math.atan2(vy,vx);let da=ta-o.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;o.a+=da*Math.min(1,dt*7);o.x+=vx/dist*o.spd*dt;o.y+=vy/dist*o.spd*dt}}
   }
   if(o.st==='approach'){const c=o.tgt,ca=c.a,bx=c.x+Math.cos(ca)*36,by=c.y+Math.sin(ca)*36;const vx=bx-o.x,vy=by-o.y,dist=Math.hypot(vx,vy);
    if(dist<4){let da=ca-o.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;o.a+=da*Math.min(1,dt*4);if(Math.abs(da)<.05){o.st='hook';o.h=0;radio('Tow truck is hooking up the car.','tip')}}
@@ -779,7 +783,7 @@ function drawRoadCrew(c,t){if(!crewZone())return;
  for(let k=0;k<14;k++){const an=k/14*6.283,x=P.x+Math.cos(an)*ZONE_R,y=P.y+Math.sin(an)*ZONE_R;if(solidAt(cellOf(x,y)))continue;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(x+2,y+2,4,0,7);c.fill();c.fillStyle='#ff6a00';c.beginPath();c.moveTo(x,y-5);c.lineTo(x+4.5,y+4);c.lineTo(x-4.5,y+4);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(x-2.5,y-.5,5,1.6)}
  for(const an of [P.a,P.a+Math.PI]){const x=P.x+Math.cos(an)*(ZONE_R+12),y=P.y+Math.sin(an)*(ZONE_R+12);if(solidAt(cellOf(x,y)))continue;c.fillStyle='#ffd21a';c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillStyle='#2b2f36';c.beginPath();c.arc(x,y,2.6,0,7);c.fill();const sx=x+Math.cos(an+1.57)*8,sy=y+Math.sin(an+1.57)*8;c.fillStyle='#d62d20';c.beginPath();for(let q=0;q<8;q++){const a2=q/8*6.283+.39;q?c.lineTo(sx+Math.cos(a2)*5,sy+Math.sin(a2)*5):c.moveTo(sx+Math.cos(a2)*5,sy+Math.sin(a2)*5)}c.closePath();c.fill()}}
 // ---------- haul trucks (work with the wheel loader)
-const haulCap=()=>C&&C.site?20000:10000,HAUL_COST=3000,HAUL_MAX=3;
+const haulCap=()=>(C&&C.site?20000:10000)*(1+.2*((G&&G.up&&G.up.haul)||0)),HAUL_COST=3000,HAUL_MAX=3;
 const haulCount=()=>G.mode==='free'?2:Math.min(HAUL_MAX,Math.max(1,(S&&S.haul)||1));
 function syncHaul(){
  const want=!!(P&&P.d.t==='loader'&&(G.mode==='career'||G.mode==='free'));
@@ -884,7 +888,7 @@ function updatePlayer(dt){
  let fx=Math.cos(P.a),fy=Math.sin(P.a);
  let vf=P.vx*fx+P.vy*fy,vl=-P.vx*fy+P.vy*fx;
  const ci=cellOf(P.x,P.y),dep=snow[ci],ic=ice[ci],sf=surf[ci];
- let mu=(sf===0?.78:1)/(1+dep/28)*(1-.55*Math.min(1,ic))*(1+.1*u.tires);mu=clamp(mu,.18,1.4);P.mu=mu;
+ let mu=d.tracks?1.15:(sf===0?.78:1)/(1+dep/28)*(1-.55*Math.min(1,ic))*(1+.1*u.tires);mu=clamp(mu,.18,1.4);P.mu=mu;
  const pw=1+.08*u.engine,maxS=Math.min(d.spd*pw*(1-P.dmg/260)*(P.fuel>0?1:.3),OPT.limit?OPT.limit/.16:1e9);
  const ks=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);
  const thr=Math.max(K.ArrowUp||K.KeyW?1:0,inp.tg),brk=Math.max(K.ArrowDown||K.KeyS?1:0,inp.tb);
@@ -893,9 +897,9 @@ function updatePlayer(dt){
  if(thr>0)acc=vf<-8?520*mu:d.acc*pw*Math.min(1,mu*1.35)*thr;
  if(brk>0)acc+=vf>8?-560*mu*brk:-d.acc*.6*Math.min(1,mu*1.35)*brk;
  vf+=acc*dt;
- vf-=vf*(.3+dep*.014+(sf===0?.9:0))*dt;
+ vf-=vf*(d.tracks?.3:(.3+dep*.014+(sf===0?.9:0)))*dt;
  if(!thr&&!brk)vf-=Math.sign(vf)*Math.min(Math.abs(vf),45*dt);
- if(vf>0)vf=Math.max(0,vf-P.drag*dt);
+ if(vf>0)vf=Math.max(0,vf-P.drag*(d.tracks?.3:1)*dt);
  vf=clamp(vf,-maxS*.42,maxS);
  vl*=Math.exp(-dt*15*mu*(d.agile?2:1));
  P.steer+=(inp.steer-P.steer)*Math.min(1,dt*(inp.steer===0?6:d.agile?6:3.2));
@@ -919,7 +923,7 @@ function updatePlayer(dt){
   else if(d.t==='brine'){const bw=P.bw,rx=-fy,ry=fx;frameNo++;for(let k=1;k<=3;k++){const bx2=P.x-fx*(d.len/2+CS*k),by2=P.y-fy*(d.len/2+CS*k);for(let q=-bw/2;q<=bw/2;q+=CS*.75){const i=cellOf(bx2+rx*q,by2+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
   else if(d.t==='jet'){const cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx,L2=d.len*2.2;bx=cx0+fx*L2*.5;by=cy0+fy*L2*.5;frameNo++;for(let dd=8;dd<L2;dd+=8){const w=8+dd*.38;for(let q=-w;q<=w;q+=8){const i=cellOf(cx0+fx*dd+rx*q,cy0+fy*dd+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
   else{bx=P.x-fx*(d.len/2+8);by=P.y-fy*(d.len/2+8);for(let yy=by-34;yy<=by+34;yy+=CS)for(let xx=bx-34;xx<=bx+34;xx+=CS){if(Math.hypot(xx-bx,yy-by)>34)continue;const i=cellOf(xx,yy);if(!solidAt(i))cells.push(i)}}
-  if(cells.length){const use=Math.min(P.saltKg,24*dt*Math.max(1,cells.length/20));if(!d.inf)P.saltKg-=use;const per=use*3/cells.length;
+  if(cells.length){const use=Math.min(P.saltKg,24*dt*Math.max(1,cells.length/20));if(!d.inf)P.saltKg-=use*(1-.12*((G&&G.up&&G.up.spinner)||0));const per=use*3/cells.length;
    for(const i of cells){if(salt[i]<.15&&scl[i]&&G.mode==='career'){G.L.saltB+=scl[i]===1?.006:.004;G.saltC++}salt[i]=Math.min(3,salt[i]+per);mark(i)}
    if(Math.random()<.6){const i=cells[Math.floor(Math.random()*cells.length)];G.parts.push({x:(i&255)*CS+4,y:(i>>8)*CS+4,vx:0,vy:0,l:.35,s:1.2,salt:1})}}}
  if(P.salt&&P.saltKg<=0&&d.salt){P.salt=false;if(G.t-P.lowS>20){P.lowS=G.t;radio('Salt hopper empty. Refill at Public Works.','tip')}}
@@ -970,12 +974,13 @@ function bladeWork(dt,vf){
  const ux=-fx*sn+rx*cs,uy=-fy*sn+ry*cs;
  const cxp=P.x+fx*(d.len/2+5),cyp=P.y+fy*(d.len/2+5);
  const Lx=cxp-ux*bw/2,Ly=cyp-uy*bw/2,Rx=cxp+ux*bw/2,Ry=cyp+uy*bw/2;
- const n=Math.ceil(bw/4),got=new Float32Array(n+1),resid=(d.t==='blower'?.15:d.ice?.12:.3)*(1-.12*(G.up.heat||0));
+ const n=Math.ceil(bw/4),got=new Float32Array(n+1),resid=(d.t==='blower'?.15:d.broom?.02:d.ice?.12:.3)*(1-.12*(G.up.heat||0));
  let col=0;frameNo++;
  for(let k=0;k<=n;k++){const t=k/n,sx=Lx+(Rx-Lx)*t,sy=Ly+(Ry-Ly)*t;
   for(const bk of [0,CS*.6]){const i=cellOf(sx-fx*bk,sy-fy*bk);if(stamp[i]===frameNo)continue;stamp[i]=frameNo;if(solidAt(i))continue;
    const dd=snow[i]-resid;if(dd>0){take(i,dd);got[k]+=dd;col+=dd}
-   if(ice[i]>0&&d.t!=='blower'){ice[i]=Math.max(0,ice[i]-(d.ice?.4:.035)*(1+.5*(G.up.heat||0)));mark(i)}}}
+   if(ice[i]>0&&d.t!=='blower'){ice[i]=Math.max(0,ice[i]-(d.ice?.4:d.broom?.2:.035)*(1+.5*(G.up.heat||0)));mark(i)}}}
+ if(d.tow&&ang!==0)towPlowWork(dt,vf,fx,fy,rx,ry,ang);
  if(col<=0)return;
  G.cr=col/dt;
  const push=d.push*(1+.15*G.up.engine);
@@ -1007,6 +1012,9 @@ function bladeWork(dt,vf){
   P.drag=Math.min(2200,col/dt*.11/push);
  }else{ahead(1);P.drag=Math.min(2600,col/dt*.15/push);if(Math.random()<.4)spray(cxp+fx*6,cyp+fy*6,fx*vf*.5,fy*vf*.5,2)}
 }
+function towPlowWork(dt,vf,fx,fy,rx,ry,ang){const bw=P.bw*.9,off=P.d.wid/2+bw/2-4,bx=P.x-fx*(P.d.len/2+14)+rx*ang*off,by=P.y-fy*(P.d.len/2+14)+ry*ang*off,n=Math.ceil(bw/4);let col=0;frameNo++;
+ for(let k=0;k<=n;k++){const q=-bw/2+bw*k/n;for(const bk of [0,CS*.6]){const i=cellOf(bx+rx*q-fx*bk,by+ry*q-fy*bk);if(stamp[i]===frameNo||solidAt(i))continue;stamp[i]=frameNo;const dd=snow[i]-.3;if(dd>0){take(i,dd);col+=dd}if(ice[i]>0){ice[i]=Math.max(0,ice[i]-.035);mark(i)}}}
+ if(col>0){const ex=bx+rx*ang*(bw/2+CS*1.4),ey=by+ry*ang*(bw/2+CS*1.4);depositSafe(ex,ey,bx+rx*ang*bw/2,by+ry*ang*bw/2,col);G.moved+=col;if(Math.random()<.7)spray(ex,ey,rx*ang*90+fx*vf*.3,ry*ang*90+fy*vf*.3,Math.min(4,1+col/3))}}
 function dumpBucket(){
  if(!P||P.d.t!=='loader')return;
  const ht=haulNear();
@@ -1118,7 +1126,7 @@ function approvalTick(dt){
  if(C.style==='stadium'&&G.t>=SHIFT/2&&G.kick==null&&(G.mode==='career'||G.mode==='free')){G.kick=C.lots.filter(L=>{let ok=0;for(const i of L.cells)if(snow[i]<1.3)ok++;return L.cells.length&&ok/L.cells.length>=.85}).length;const pay=G.kick*60*(G.mult||1);if(G.mode==='career')G.L.bonus+=pay;G.ap=clamp(G.ap+(G.kick>=4?6:-4),0,100);radio('KICKOFF! '+G.kick+' lots were ready for the fans'+(G.mode==='career'&&pay?' (+'+fmt$(pay)+')':'')+'.',G.kick>=4?'good':'bad');sfx('horn')}
  if(G.mode==='career'){G.apMin=Math.min(G.apMin,G.ap);G.acc.sb=(G.acc.sb||0)+dt;if(G.acc.sb>=2){G.acc.sb=0;streetBonuses()}}
  if(G.mode==='demo')return;
- let d=clamp(.2*(1-G.cm/5),-.25,.2)+clamp(.08*(1-G.cl/10),-.1,.07)-Math.min(.12,G.stuckN*.03);d=Math.max(d,-.3);
+ let d=clamp(.2*(1-G.cm/5),-.25,.2)+clamp(.08*(1-G.cl/10),-.1,.07)-Math.min(.12,G.stuckN*.03);d=Math.max(d,-.3);if(d<0)d*=1-.1*((G&&G.up&&G.up.pr)||0);
  if(G.mode==='career'){const w=G.fl;if(G.ap<40&&!w.w40){w.w40=1;radio('Dispatch: approval is slipping ('+Math.round(G.ap)+'). Get back on the main roads!','bad');sfx('radio')}if(G.ap<20&&!w.w20){w.w20=1;radio('Dispatch: last warning! Approval '+Math.round(G.ap)+'. Clear main roads now or you get pulled off.','bad');sfx('radio')}if(G.ap>50)w.w40=0;if(G.ap>30)w.w20=0}
  G.ap=clamp(G.ap+d*dt,0,100);G.apS+=G.ap*dt;G.apN+=dt;
  if(G.mode==='career'&&G.cm>9&&G.t>G.disCd){G.disCd=G.t+80;radio('Dispatch: phones are ringing. Main roads are snow-covered!','bad');sfx('radio')}
@@ -1212,12 +1220,13 @@ function drawVeh(c,v,d,t){
  const L=d.len,Wd=d.wid,hl=L/2,hw=Wd/2;
  c.fillStyle='rgba(0,0,0,.32)';rr(c,-hl+4,-hw+5,L+4,Wd,5);c.fill();
  c.fillStyle='#141619';
- const ax=v.k==='tandem'||v.k==='wing'||v.k==='brine'?[-hl+8,-hl+19,hl-11]:v.k==='grader'?[-hl+7,-hl+18,hl-8]:v.k==='melter'?[-hl+8,-hl+20,hl-11]:v.k==='loader'?[-hl+9,hl-12]:[-hl+7,hl-10];
+ const ax=v.k==='atv'?[-hl+5,hl-5]:v.k==='cat'?[]:v.k==='tandem'||v.k==='wing'||v.k==='brine'||v.k==='broom'||v.k==='towplow'?[-hl+8,-hl+19,hl-11]:v.k==='grader'?[-hl+7,-hl+18,hl-8]:v.k==='melter'?[-hl+8,-hl+20,hl-11]:v.k==='loader'?[-hl+9,hl-12]:[-hl+7,hl-10];
  const tw=v.k==='loader'?12:10,th=v.k==='loader'?6:4.5;
  for(const x of ax){c.fillRect(x-tw/2,-hw-th/2,tw,th);c.fillRect(x-tw/2,hw-th/2,tw,th)}
  // front implement
  c.save();c.translate(hl+5,0);
- if(d.t==='plow'){c.rotate((v.ang||0)*TH0);const bw=v.bw;c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(-6,-5);c.lineTo(0,-bw*.25);c.moveTo(-6,5);c.lineTo(0,bw*.25);c.stroke();
+ if(d.broom){c.rotate((v.ang||0)*TH0*.6);c.fillStyle='#555';c.fillRect(-8,-4,8,8);c.fillStyle=v.blade?'#c8963f':'#9a7432';c.fillRect(-2,-v.bw/2,12,v.bw);c.fillStyle='rgba(0,0,0,.3)';const o2=v.blade?(t*70)%5:0;for(let y=-v.bw/2+o2;y<v.bw/2;y+=5)c.fillRect(-2,y,12,1.5)}
+ else if(d.t==='plow'){c.rotate((v.ang||0)*TH0);const bw=v.bw;c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(-6,-5);c.lineTo(0,-bw*.25);c.moveTo(-6,5);c.lineTo(0,bw*.25);c.stroke();
   if(!v.blade){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(3,-bw/2+6,6,bw)}c.fillStyle=v.blade?'#ffb21a':'#d8961a';c.fillRect(-3,-bw/2,6,bw);c.fillStyle='rgba(0,0,0,.28)';for(let y=-bw/2+3;y<bw/2-2;y+=8)c.fillRect(-3,y,6,3);c.fillStyle='#1b1b1b';c.fillRect(2.5,-bw/2,1.5,bw);c.fillStyle='#ff4d3d';c.fillRect(-2,-bw/2-2,3,3);c.fillRect(-2,bw/2-1,3,3)}
  else if(d.t==='vplow'){const bw=v.bw,tx=bw*.18,ex=-bw*.12;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=7;c.beginPath();c.moveTo(ex+3,-bw/2+4);c.lineTo(tx+3,4);c.lineTo(ex+3,bw/2+4);c.stroke();c.strokeStyle=v.blade?'#ffb21a':'#d8961a';c.lineWidth=7;c.lineJoin='miter';c.beginPath();c.moveTo(ex,-bw/2);c.lineTo(tx,0);c.lineTo(ex,bw/2);c.stroke();c.strokeStyle='#1b1b1b';c.lineWidth=1.6;c.beginPath();c.moveTo(ex+3,-bw/2);c.lineTo(tx+3,0);c.lineTo(ex+3,bw/2);c.stroke();c.strokeStyle='#333';c.lineWidth=2.5;c.beginPath();c.moveTo(-6,-6);c.lineTo(tx*.4,-bw*.12);c.moveTo(-6,6);c.lineTo(tx*.4,bw*.12);c.stroke();c.fillStyle='#ff4d3d';c.fillRect(ex-2,-bw/2-2,3,3);c.fillRect(ex-2,bw/2-1,3,3)}
  else if(d.t==='jet'){c.fillStyle='#3a3f45';c.beginPath();c.ellipse(-4,0,9,11,0,0,7);c.fill();c.fillStyle='#1b1e22';c.beginPath();c.ellipse(-2,0,5,7,0,0,7);c.fill();if(v.blade){const fl=.75+Math.random()*.25,L2=d.len*2.2,g=c.createLinearGradient(0,0,L2,0);g.addColorStop(0,'rgba(255,240,180,'+.9*fl+')');g.addColorStop(.25,'rgba(255,150,50,'+.6*fl+')');g.addColorStop(1,'rgba(255,90,30,0)');c.fillStyle=g;c.beginPath();c.moveTo(0,-7);c.lineTo(L2,-(8+L2*.38));c.lineTo(L2,8+L2*.38);c.lineTo(0,7);c.closePath();c.fill()}}
@@ -1227,6 +1236,10 @@ function drawVeh(c,v,d,t){
  c.restore();
  // body
  if(v.k==='pickup'){c.fillStyle=d.col;rr(c,-hl,-hw,L,Wd,4);c.fill();c.fillStyle='#2a2d33';rr(c,-hl+3,-hw+3,L*.45,Wd-6,2);c.fill();const sf=v.saltMax?v.saltKg/v.saltMax:0;c.fillStyle='#8a929b';c.fillRect(-hl+5,-hw+5,L*.32,Wd-10);c.fillStyle='#cdbb98';c.fillRect(-hl+5,-hw+5,L*.32*sf,Wd-10);c.fillStyle=shade(d.col,-30);rr(c,hl-20,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-9,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-18,-hw+1,3,Wd-2)}
+ else if(v.k==='atv'){c.fillStyle='#141619';for(const x of [-hl+5,hl-5]){c.fillRect(x-4,-hw-1,8,4);c.fillRect(x-4,hw-3,8,4)}c.fillStyle=d.col;rr(c,-hl+1,-hw+2,L-2,Wd-4,4);c.fill();c.fillStyle='#222';c.fillRect(-2,-hw+4,7,Wd-8);c.fillStyle='#d23';c.beginPath();c.arc(-1,0,3,0,7);c.fill();c.fillStyle='#333';c.fillRect(hl-6,-hw+1,2,Wd-2)}
+ else if(v.k==='cat'){c.fillStyle='#22252a';rr(c,-hl,-hw-2,L,7,3);c.fill();rr(c,-hl,hw-5,L,7,3);c.fill();c.fillStyle='rgba(255,255,255,.12)';for(let x=-hl+2;x<hl;x+=5){c.fillRect(x,-hw-2,2,7);c.fillRect(x,hw-5,2,7)}c.fillStyle=d.col;rr(c,-hl+2,-hw+4,L-4,Wd-8,5);c.fill();c.fillStyle='#d8432f';c.fillRect(-hl+2,-2,L-4,4);c.fillStyle='#1d2733';rr(c,hl-22,-hw+6,16,Wd-12,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-9,-hw+7,2.5,Wd-14)}
+ else if(v.k==='broom'){c.fillStyle='#6e757e';rr(c,-hl,-hw+1,L-19,Wd-2,2);c.fill();c.fillStyle='#4a5058';c.fillRect(-hl+3,-hw+4,L-25,Wd-8);c.fillStyle=d.col;rr(c,hl-18,-hw,18,Wd,4);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-15,-hw+1,3,Wd-2)}
+ else if(v.k==='towplow'){const ang=v.ang||0,off=d.wid/2+v.bw*.45-4,sd=ang>=0?1:-1,sw=ang?1:.25;c.strokeStyle='#333';c.lineWidth=3;c.beginPath();c.moveTo(-hl,0);c.lineTo(-hl-14,sd*off*sw);c.stroke();c.save();c.translate(-hl-14,sd*off*sw);c.fillStyle='#d9452b';c.fillRect(-12,-8,16,16);c.fillStyle='#141619';c.fillRect(-12,-10,8,3);c.fillRect(-12,7,8,3);c.fillStyle=v.blade?'#ffb21a':'#d8961a';c.fillRect(4,-v.bw*.45,5,v.bw*.9);c.restore();c.fillStyle='#6e757e';rr(c,-hl,-hw+1,L-19,Wd-2,2);c.fill();c.fillStyle=d.col;rr(c,hl-18,-hw,18,Wd,4);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-15,-hw+1,3,Wd-2)}
  else if(v.k==='brine'){c.fillStyle='#c9d2db';rr(c,-hl,-hw+2,L-19,Wd-4,Wd/2-2);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-hl+4,-hw+4,L-27,3);c.fillStyle='#2a7fbf';c.fillRect(-hl+6,-2,L-31,4);c.fillStyle='#444';c.fillRect(-hl-4,-v.bw/2,3,v.bw);if(v.salt){c.fillStyle='rgba(180,220,255,.5)';for(let q=-v.bw/2;q<v.bw/2;q+=8)c.fillRect(-hl-10-Math.random()*6,q,5,2)}c.fillStyle=d.col;rr(c,hl-18,-hw,18,Wd,4);c.fill();c.fillStyle=shade(d.col,-35);rr(c,hl-16,-hw+2,9,Wd-4,2);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-15,-hw+1,3,Wd-2)}
  else if(v.k==='grader'){c.fillStyle=d.col;rr(c,-hl,-hw+2,22,Wd-4,3);c.fill();c.fillStyle=shade(d.col,-30);c.fillRect(-hl+22,-3,L-26,6);c.fillStyle='#333';c.save();c.translate(-hl+L*.5,0);c.rotate(.5);c.fillStyle='#9aa1a8';c.fillRect(-2,-v.bw*.38,4,v.bw*.76);c.restore();c.fillStyle=d.col;rr(c,hl-12,-hw+3,12,Wd-6,3);c.fill()}
  else if(v.k==='melter'){c.fillStyle=d.col;rr(c,-hl,-hw,L-16,Wd,4);c.fill();c.fillStyle='#6e757e';rr(c,-hl+3,-hw+3,L-24,Wd-6,4);c.fill();const f=v.cap?v.load/v.cap:0;c.fillStyle='rgba(120,190,255,.75)';c.fillRect(-hl+5,-hw+5,(L-28)*f,Wd-10);c.fillStyle='#333';c.beginPath();c.arc(-hl+10,0,4,0,7);c.fill();c.fillStyle=d.col;rr(c,hl-16,-hw,16,Wd,4);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6)}
@@ -1237,7 +1250,7 @@ function drawVeh(c,v,d,t){
  else if(v.k==='hyper'){c.fillStyle=d.col;rr(c,-hl,-hw,L-12,Wd,6);c.fill();c.fillStyle='#0b1a2a';for(let x=-hl+4;x<hl-16;x+=10){c.beginPath();c.moveTo(x,-hw);c.lineTo(x+5,-hw);c.lineTo(x+9,0);c.lineTo(x+5,hw);c.lineTo(x,hw);c.lineTo(x+4,0);c.closePath();c.fill()}c.fillStyle='#ff2fd0';c.fillRect(-hl,-1.5,L-12,3);c.fillStyle='#111';rr(c,hl-24,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-15,-hw+4,2.5,Wd-8)}
  else if(v.k==='loader'){c.fillStyle=d.col;rr(c,-hl,-hw,L*.52,Wd,5);c.fill();c.fillStyle='rgba(0,0,0,.3)';for(let y=-hw+4;y<hw-3;y+=4)c.fillRect(-hl+2,y,6,2);c.fillStyle='#262b31';rr(c,-hl+L*.26,-hw+3,L*.22,Wd-6,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(-hl+L*.26+2,-hw+5,L*.18,Wd-10);c.fillStyle='#ffb020';c.fillRect(-hl+L*.3,-hw+2,3,Wd-4);c.fillStyle='#222';c.beginPath();c.arc(1,0,5,0,7);c.fill();c.fillStyle=d.col;rr(c,4,-hw+4,hl-8,Wd-8,3);c.fill()}
  else{c.fillStyle=d.col;rr(c,-hl,-hw,L-12,Wd,4);c.fill();c.fillStyle=shade(d.col,-35);rr(c,-hl+3,-hw+3,L*.4,Wd-6,2);c.fill();c.fillStyle='#1f2a3a';rr(c,hl-24,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-15,-hw+4,2.5,Wd-8);c.fillStyle='#ffb020';c.fillRect(hl-22,-hw+1,3,Wd-2)}
- {const cab={pickup:[hl-21,12],tandem:[hl-17,12],wing:[hl-17,12],brine:[hl-17,12],grader:[-hl+3,16],melter:[hl-15,12],loader:[-hl+L*.24,L*.24],blower:[hl-25,13]}[v.k]||[hl-18,12];const [lx,ly]=liftLocal(v,15);
+ {const cab={atv:[-5,8],cat:[hl-24,16],broom:[hl-17,12],towplow:[hl-17,12],pickup:[hl-21,12],tandem:[hl-17,12],wing:[hl-17,12],brine:[hl-17,12],grader:[-hl+3,16],melter:[hl-15,12],loader:[-hl+L*.24,L*.24],blower:[hl-25,13]}[v.k]||[hl-18,12];const [lx,ly]=liftLocal(v,15);
   c.fillStyle='#1d2733';c.fillRect(cab[0],-hw+2,cab[1],Wd-4);c.fillStyle=v.k==='loader'?'#262b31':shade(d.col,-20);rr(c,cab[0]+lx+1,-hw+3+ly,cab[1]-2,Wd-6,2);c.fill();
   c.fillStyle='#9fc6e8';c.fillRect(cab[0]+cab[1]-3+lx,-hw+4+ly,2,Wd-8);if(v.lights!==false){c.fillStyle='#ffb020';c.fillRect(cab[0]+2+lx,-hw+2+ly,2.5,Wd-4)}}
  c.fillStyle='#fff6d0';c.fillRect(hl-2,-hw+1,2,3);c.fillRect(hl-2,hw-4,2,3);c.fillStyle='#d1261f';c.fillRect(-hl,-hw+1,2,3);c.fillRect(-hl,hw-4,2,3);
@@ -1385,7 +1398,7 @@ function hud(){
  $('gStreet').textContent=streetAtXY(P.x,P.y)||'Off road';
  const tg=(!P.svc&&Math.abs(P.vf)<25&&!P.tow)?towTarget():null;
  $('svcBanner').classList.toggle('on',P.svc||!!tg);$('bSwap').style.display=P.svc?'':'none';$('bTow').style.display=!P.svc&&tg?'':'none';
- if(tg){$('svcTxt').textContent=(tg.stuck?'Stuck car':'Parked car')+' in the way';$('bTow').textContent='Call tow truck'+(G.mode==='career'?' · '+fmt$(TOW_FEE):'')}
+ if(tg){$('svcTxt').textContent=(tg.stuck?'Stuck car':'Parked car')+' in the way';$('bTow').textContent='Call tow truck'+(G.mode==='career'?' · '+fmt$(towFee()):'')}
  if(P.svc){const parts=[];if(P.fuel<P.fuelMax-1)parts.push('fuel');if(d.salt&&P.saltKg<P.saltMax-1)parts.push('salt');if(P.dmg>.5)parts.push('repairs');$('svcTxt').textContent=parts.length?'Servicing: '+parts.join(', ')+'…':'Fully serviced. Ready to roll.'}
  $('aBlade').classList.toggle('on',P.blade);$('aBlade').classList.toggle('hide',d.t==='brine');$('aBlade').textContent=d.t==='melter'?'SCOOP':d.t==='loader'?'BUCKET':d.t==='blower'?'AUGER':d.t==='jet'?'JET':'BLADE';
  $('aL').classList.toggle('on',P.ang<0);$('aR').classList.toggle('on',P.ang>0);
@@ -1555,6 +1568,7 @@ function helpScr(back){
   ['More trucks','<b>Brine Tanker</b>: no blade, but a spray bar as wide as the street salts a whole road in one pass. <b>Wing Plow Truck</b>: a front plow plus a side wing for a lane and a half per pass. <b>Motor Grader</b>: scrapes packed ice right off the road. Elite <b>Snow Melter</b>: scoops snow into an onboard tank that melts it as you drive and pays dump rates, no dump runs needed.'],
   ['New places','<b>Lakeside</b> has a frozen lake in the middle of town with causeway roads. <b>College Hill</b> is a university town with big student lots. Two new job sites unlock with the others: <b>Stadium Lots</b> (clear the lots before kickoff at the halfway point) and the <b>Medical Center</b> (ambulance runs nonstop, each paying double).'],
   ['Bonus stage','Every 5 shifts, and every time you get promoted, you earn a <b>bonus stage</b>: 90 seconds driving the plow from the driver seat. Smash drifts for cash, hit green checkpoints for extra time, and dodge stalled cars, oncoming traffic and mailboxes. Your score is multiplied by your rank. Play it from the results screen or the garage. You can practice anytime from the title screen (no pay).'],
+  ['Even more trucks','<b>ATV Plow</b>: a cheap, zippy four-wheeler with a mini blade for tight spots. <b>Runway Broom</b>: a spinning brush that sweeps roads to bare pavement and knocks off ice; run it behind a plow. <b>Tow Plow</b>: tows a trailer plow that swings out beside you; angle the blade to clear two lanes at once. Elite <b>Arctic Snowcat</b>: tracks that never slip or bog down, a huge blade, and lawns drive like pavement.'],
   ['Trees','Run into a tree and you knock it down (a small cleanup fee) instead of getting stuck.'],
   ['Tow trucks','Parked or stuck car in your way? Stop right next to it and tap <b>Call tow truck</b> (or press <b>Y</b>). A city tow truck drives in, hooks it and hauls it away, so you can plow that curb. Each tow costs $40 and up to 2 tow trucks can work at once. Stranded-driver calls can\'t be towed: plow those out.'],
   ['Stuck cars','A car with a red <b>!</b> is stuck in deep snow. Plow the road around it: drive up behind it, then swing around through the other lane and clear the stretch in front of it. You don\'t need to clear between the car and the curb. Once the road around it is mostly clear, the driver pulls away. Stranded-driver calls (orange <b>!</b>) work the same way and pay a bonus.'],
