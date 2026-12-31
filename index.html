@@ -236,7 +236,7 @@ h3{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:0 0 6px}
 
 <script type="module">
 {
-const VERSION='1.40',VDATE='Dec 28, 2026';
+const VERSION='1.50',VDATE='Dec 31, 2026';
 const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const fmt$=n=>(Math.round(n)<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -264,6 +264,9 @@ const VEH={
  wing:{n:'Wing Plow Truck',p:14000,rk:3,len:60,wid:24,bw:82,spd:155,acc:160,push:4,salt:4500,fuel:240,burn:1.5,st:.55,col:'#2f9e5a',t:'plow',wing:1,d:'A front plow plus a side wing blade. Clears a lane and a half in one pass.'},
  grader:{n:'Motor Grader',p:22000,rk:4,len:72,wid:24,bw:66,spd:120,acc:140,push:6,salt:1500,fuel:300,burn:1.6,st:.5,col:'#e5b51e',t:'plow',ice:1,d:'A long frame and a heavy steel blade. Scrapes packed ice right off the road and leaves almost nothing behind.'},
  melter:{n:'Snow Melter',p:35000,rk:0,elite:1,len:62,wid:28,bw:62,spd:110,acc:150,push:8,cap:7000,salt:2000,fuel:500,burn:2.2,st:.6,col:'#b0362b',t:'melter',d:'Scoops snow into an onboard melting tank and turns it into water as you drive. No dump runs needed: you get paid dump rates for every load it melts.'},
+ unimog:{n:'Unimog Multi-Tool',p:30000,rk:4,len:46,wid:22,bw:62,spd:215,acc:270,push:6,salt:5000,fuel:300,burn:1.3,st:.7,agile:300,wsalt:1,col:'#f0a020',t:'plow',d:'A nimble do-everything truck: quick, tight-turning, with a wide plow and a salt spray bar across the whole blade.'},
+ wedge:{n:'Mountain Wedge Plow',p:55000,rk:0,elite:1,len:70,wid:30,bw:84,spd:160,acc:280,push:40,deep:1,salt:3000,fuel:700,burn:2.4,st:.62,agile:300,wbk:.45,col:'#7a2fb0',t:'vplow',d:'A massive steel wedge built for railroad drifts. Splits 10-foot walls of snow to both sides and barely slows down in deep snow.'},
+ rotary:{n:'Avalanche Rotary',p:70000,rk:0,elite:1,legend:1,len:66,wid:30,bw:92,spd:140,acc:260,push:50,deep:1,salt:2000,fuel:800,burn:2.6,st:.6,agile:280,col:'#1f5fbf',t:'blower',thr:260,d:'The biggest rotary blower there is. Eats avalanche debris and throws it hundreds of feet. Unlocks after you clear the Mountain Pass.'},
  cat:{n:'Arctic Snowcat',p:45000,rk:0,elite:1,len:58,wid:30,bw:88,spd:240,acc:320,push:16,salt:4000,fuel:600,burn:1.8,st:.7,agile:350,tracks:1,col:'#e8e2d0',t:'plow',d:'Rubber tracks and a huge blade. Never slips on ice, never bogs down in deep snow, and drives over lawns like they are pavement.'},
  jet:{n:'Jet Snow Blaster',p:25000,rk:0,elite:1,len:62,wid:26,bw:40,spd:150,acc:170,push:20,salt:2000,fuel:600,burn:3,st:.55,col:'#5b6b3c',t:'jet',d:'A jet engine bolted to a truck. Blasts and melts every bit of snow and ice in front of it, even standing still, heats the street so new snow melts for a few minutes, and blows cars out of the way. Burns fuel like crazy.'},
  vplow:{n:'Street V-Plow',p:30000,rk:0,elite:1,len:64,wid:28,bw:100,spd:190,acc:200,push:12,salt:6000,fuel:400,burn:1.8,st:.75,agile:400,wbk:.42,col:'#ffb000',t:'vplow',d:'A V-blade as wide as the whole street. Splits the snow to both curbs in a single pass, with salt sprayers along the whole blade. Turns tighter than its size suggests.'},
@@ -277,6 +280,7 @@ const SITES={mall:{n:'Mega Mall Lot',d:'One giant shopping-center parking lot: r
  airport:{n:'Airport Runway',d:'Keep the runway clear for incoming flights. A plane lands every couple of minutes. Snow on the runway means a diversion and a big fine. Heavy equipment, double pay.'},
  grocery:{n:'Grocery Store Lot',d:'A busy supermarket lot with shoppers coming and going all night and cart corrals everywhere. Heavy equipment, double pay, double fines.'},
  stadium:{n:'Stadium Lots',d:'A football stadium ringed by huge parking fields. Kickoff is at the halfway point of the shift: get the lots clear before the fans arrive. Heavy equipment, double pay.'},
+ mountain:{n:'Mountain Pass',d:'A switchback road up to a ski lodge, buried under 10 feet of snow. No traffic, no parked cars, just you, the snow and the occasional avalanche. Paid by how much of the pass you open. Bring your biggest machine.'},
  hospital:{n:'Medical Center',d:'A big hospital campus. Ambulance runs come in constantly and every one pays double. Keep the routes to the ER open. Heavy equipment, double pay.'}};
 const PL=k=>CITIES[k]||SITES[k]||CITIES.grid;
 const isSite=k=>!!SITES[k];
@@ -323,13 +327,15 @@ function genCity(seed,style){
  const R=mulberry(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const spc=style==='downtown'?[3,4]:style==='suburb'?[5,7]:style==='mall'?[3,4]:style==='grocery'?[4,4]:style==='airport'?[5,6]:style==='stadium'?[4,5]:style==='hospital'?[4,4]:style==='campus'?[4,5]:[4,6];const lines=()=>{const a=[1];for(;;){const n=a[a.length-1]+ri(spc[0],spc[1]);if(n>=MW-3)break;a.push(n)}if(MW-2-a[a.length-1]>=3)a.push(MW-2);else a[a.length-1]=MW-2;return a};
- const xs=lines(),ys=lines();
+ let xs=lines(),ys=lines();if(style==='mountain'){xs=[4,27];ys=[3,11,19,27]}
  const vM=new Set(SITE?[0,xs.length>>1,xs.length-1]:style==='downtown'?xs.map((x,i)=>i).filter(i=>i%2===1):style==='suburb'?[xs.length>>1]:[xs.length>>1,R()<.5?1:xs.length-2]),hM=new Set(SITE?[0,ys.length>>1,ys.length-1]:style==='downtown'?ys.map((y,i)=>i).filter(i=>i%2===1):style==='suburb'?[ys.length>>1]:[ys.length>>1,R()<.5?1:ys.length-2]);
+ if(style==='mountain'){vM.clear();hM.clear()}
  const rc=new Uint8Array(MW*MH),xi=new Int8Array(MW).fill(-1),yi=new Int8Array(MH).fill(-1);
  xs.forEach((x,i)=>xi[x]=i);ys.forEach((y,i)=>yi[y]=i);
  const setR=(x,y,c)=>{const k=y*MW+x;if(!rc[k]||c<rc[k])rc[k]=c};
  xs.forEach((x,i)=>{for(let y=ys[0];y<=ys[ys.length-1];y++)setR(x,y,vM.has(i)?1:2)});
  ys.forEach((y,j)=>{for(let x=xs[0];x<=xs[xs.length-1];x++)setR(x,y,hM.has(j)?1:2)});
+ if(style==='mountain'){rc.fill(0);ys.forEach(y=>{for(let x=xs[0];x<=xs[1];x++)rc[y*MW+x]=2});for(let j=0;j<ys.length-1;j++){const x=j%2===0?xs[1]:xs[0];for(let y=ys[j];y<=ys[j+1];y++)rc[y*MW+x]=2}}
  let river=null,runway=null;const removed=[];
  const connected=()=>{let st=-1,tot=0;for(let k=0;k<MW*MH;k++)if(rc[k]){tot++;if(st<0)st=k}if(st<0)return false;const seen=new Uint8Array(MW*MH),q=[st];seen[st]=1;let n=0,h=0;while(h<q.length){const k=q[h++];n++;const x=k%MW,y=k/MW|0;for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const nk=ny*MW+nx;if(rc[nk]&&!seen[nk]){seen[nk]=1;q.push(nk)}}}return n===tot};
  if(style==='river'){let bj=-1,bd=1e9;for(let j=0;j<ys.length-1;j++){if(ys[j+1]-ys[j]<4)continue;const d=Math.abs((ys[j]+ys[j+1])/2-MH/2);if(d<bd){bd=d;bj=j}}
@@ -346,7 +352,7 @@ function genCity(seed,style){
  const mv=['Central Ave','Liberty Ave','Hamilton Ave','Madison Ave','Lincoln Ave','Grant Ave','Franklin Ave'],mh=['Main St','Union Blvd','Market St','State St','Broad St','Front St','Court St'];
  let vN=xs.map((x,i)=>vM.has(i)?mv.shift():ord(i+1)+' Ave');
  let hN=ys.map((y,j)=>hM.has(j)?mh.shift():tn.pop()+' St');
- if(SITE){vN=xs.map((x,i)=>(style==='airport'?'Taxiway ':'Lane ')+String.fromCharCode(65+i));hN=ys.map((y,j)=>(style==='airport'?'Service Rd ':'Aisle ')+(j+1))}
+ if(style==='mountain'){vN=['West Hairpin','East Hairpin'];hN=ys.map((y,j)=>['Summit Road','Upper Switchback','Lower Switchback','Valley Road'][j]||'Switchback '+(j+1))}else if(SITE){vN=xs.map((x,i)=>(style==='airport'?'Taxiway ':'Lane ')+String.fromCharCode(65+i));hN=ys.map((y,j)=>(style==='airport'?'Service Rd ':'Aisle ')+(j+1))}
  surf=new Uint8Array(N);scl=new Uint8Array(N);lotId=new Int16Array(N).fill(-1);parkCell=new Int16Array(N).fill(-1);
  cellTile=new Int16Array(N).fill(-1);const HWD=T/2+RE;
  const mk=(ccx,ccy,c,inner,t)=>{if(ccx<0||ccy<0||ccx>=WW||ccy>=WH)return;const id=cellOf(ccx,ccy);surf[id]=1;if(inner&&(!scl[id]||c<scl[id]))scl[id]=c;if(cellTile[id]<0)cellTile[id]=t};
@@ -369,7 +375,8 @@ function genCity(seed,style){
  blocks.forEach(b=>{cellsRect(b.px,b.py,b.pw,b.ph,i=>surf[i]=3);cellsRect(b.px+CS,b.py+CS,b.pw-2*CS,b.ph-2*CS,i=>surf[i]=0)});
  if(runway){for(let ty=runway.y0;ty<=runway.y1;ty++)for(let cy=0;cy<8;cy++)for(let cx=runway.x0*8;cx<(runway.x1+1)*8;cx++){const i=(ty*8+cy)*GW+cx;surf[i]=1;scl[i]=1;runway.cells.push(i)}blocks.forEach(b=>{if(b.y0>=runway.y0&&b.y0<=runway.y1)b.z='runway'})}
  if(river){for(let i=0;i<N;i++){const ty=(i>>8)>>3;if(ty>=river.y0&&ty<=river.y1&&surf[i]!==1)surf[i]=8}blocks.forEach(b=>{if(b.y0>=river.y0&&b.y0<=river.y1)b.z='water'})}
- if(SITE){const ed=shuf(blocks.filter(b=>b.edge&&!b.z));ed[0].z='depot';const fa=ed.slice(1).sort((a,b)=>Math.hypot(b.cx-ed[0].cx,b.cy-ed[0].cy)-Math.hypot(a.cx-ed[0].cx,a.cy-ed[0].cy))[0];if(fa)fa.z='dump';
+ if(style==='mountain'){blocks.forEach(b=>b.z='none');const bl=[...blocks].sort((a,b)=>a.j-b.j);bl[0].z='lodge';bl[bl.length-1].z='depot';if(bl.length>2)bl[1].z='mtndump'}
+ else if(SITE){const ed=shuf(blocks.filter(b=>b.edge&&!b.z));ed[0].z='depot';const fa=ed.slice(1).sort((a,b)=>Math.hypot(b.cx-ed[0].cx,b.cy-ed[0].cy)-Math.hypot(a.cx-ed[0].cx,a.cy-ed[0].cy))[0];if(fa)fa.z='dump';
   const bcs=[...blocks].filter(b=>!b.z).sort((a,b)=>a.dn-b.dn);if(style==='mall'){bcs[0].z='mallbig';if(bcs[1])bcs[1].z='mallbig'}else if(style==='grocery'){bcs[0].z='store'}else if(style==='stadium'){const big=bcs.slice(0,5).sort((a,b)=>b.w*b.h-a.w*a.h)[0];big.z='stadium'}else if(style==='hospital'){bcs[0].z='hosp';if(bcs[1])bcs[1].z='clinic';if(bcs[2])bcs[2].z='clinic'}else{bcs[0].z='terminal';if(bcs[1])bcs[1].z='hangar';if(bcs[2])bcs[2].z='hangar'}
   const f2=shuf(blocks.filter(b=>!b.z));if(f2[0])f2[0].z='pile';if(f2[1]&&style!=='grocery')f2[1].z='pile';blocks.forEach(b=>{if(!b.z)b.z='lotfull'})}
  if(!SITE){
@@ -410,6 +417,9 @@ function genCity(seed,style){
   case 'clot':{lot(r.x,r.y,r.w,r.h,'Student lot '+String.fromCharCode(65+lots.length%26));for(const top of [true,false])for(let sx=r.x+10;sx+15<r.x+r.w-6;sx+=15)if(R()<.25)addParked(sx+7.5,top?r.y+12:r.y+r.h-12,top?Math.PI/2:-Math.PI/2);break}
   case 'stadium':{bld(r.x+8,r.y+8,r.w-16,r.h-16,'stadium');spt('Stadium');break}
   case 'clinic':{const lh=Math.round(r.h*.45);lot(r.x,r.y,r.w,lh,'Clinic lot');bld(r.x+6,r.y+lh+8,r.w-12,r.h-lh-8,'hosp');break}
+  case 'lodge':{bld(r.x+r.w*.36,r.y+r.h*.38,r.w*.28,r.h*.5,'lodge');lot(r.x+r.w*.3,r.y,r.w*.4,r.h*.3,'Lodge lot');spt('Summit Lodge');break}
+  case 'mtndump':{const dw=170,dh=110,dx=r.x+r.w-dw-10;pave(dx,r.y-4,dw,dh,6,'dump');sp.dump={n:'Snow Dump',b,tile:{x:Math.floor((dx+dw/2)/T),y:b.y0-1},x:dx+dw/2,y:r.y+dh/2};break}
+  case 'none':break;
   case 'mallbig':{bld(r.x+6,r.y+6,r.w-12,r.h-12,'mall');spt('Mega Mall');break}
   case 'store':{lot(r.x,r.y,r.w,r.h*.32,'Pickup lane');bld(r.x+8,r.y+r.h*.36,r.w-16,r.h*.64-8,'grocery');spt('Fresh Mart');break}
   case 'terminal':{lot(r.x,r.y,r.w*.72,r.h*.4,'Terminal curb');bld(r.x+r.w*.78,r.y+6,24,24,'ctower');bld(r.x+4,r.y+r.h*.46,r.w-8,r.h*.54-4,'terminal');spt('Terminal');break}
@@ -417,6 +427,7 @@ function genCity(seed,style){
   case 'pile':{pave(r.x,r.y-4,r.w,r.h+4,2,'pile');break}
   case 'dump':{pave(r.x,r.y-4,r.w,r.h+4,6,'dump');spt('Snow Dump');break}
   }});
+ if(style==='mountain'){for(let k=0;k<3500;k++){const x=R()*WW,y=R()*WH,rs=ri(10,28);let ok=true;for(let yy=y-rs-18;yy<=y+rs+18&&ok;yy+=8)for(let xx=x-rs-18;xx<=x+rs+18;xx+=8){if(surf[cellOf(xx,yy)]!==0){ok=false;break}}if(!ok)continue;if(R()<.35)bld(x-rs,y-rs*.8,rs*2,rs*1.6,'rock');else tree(x,y,ri(9,15))}}
  for(let t=0;t<MW;t++){for(const [x,y] of [[t*T+T/2,T*.3],[t*T+T/2,WH-T*.3],[T*.3,t*T+T/2],[WW-T*.3,t*T+T/2]])if(R()<.75)tree(x+(R()-.5)*20,y+(R()-.5)*14,ri(10,16))}
  for(const [x,y] of removed){tree(x*T+16+R()*32,y*T+12+R()*16,ri(9,14));if(R()<.7)tree(x*T+16+R()*32,y*T+36+R()*16,ri(8,13))}
  const roadTiles=[],inters=[],segs=[];
@@ -426,7 +437,7 @@ function genCity(seed,style){
  const carCols=['#b8c2cc','#3a5f8f','#8f2f2f','#2f2f35','#e0e3e6','#5d7a4a','#9a8a6a','#6a4a8a','#c9a227'];
  for(const [tx,ty] of roadTiles){if(rc[ty*MW+tx]!==2)continue;const V=xi[tx]>=0,Hh=yi[ty]>=0;if(V&&Hh)continue;
   if(V&&(yi[ty-1]>=0||yi[ty+1]>=0))continue;if(Hh&&(xi[tx-1]>=0||xi[tx+1]>=0))continue;
-  if(R()<(style==='suburb'?.3:style==='downtown'?.25:.2)){const side=R()<.5?1:-1,al=(R()-.5)*18;let x,y,a;if(V){x=tx*T+T/2+side*36;y=ty*T+T/2+al;a=side>0?-Math.PI/2:Math.PI/2}else{y=ty*T+T/2+side*36;x=tx*T+T/2+al;a=side>0?0:Math.PI}
+  if(style!=='mountain'&&R()<(style==='suburb'?.3:style==='downtown'?.25:.2)){const side=R()<.5?1:-1,al=(R()-.5)*18;let x,y,a;if(V){x=tx*T+T/2+side*36;y=ty*T+T/2+al;a=side>0?-Math.PI/2:Math.PI/2}else{y=ty*T+T/2+side*36;x=tx*T+T/2+al;a=side>0?0:Math.PI}
    const id=parked.length;parked.push({x,y,a,col:pk(carCols),bur:0,flag:0,cd:0,st:1});const w=V?13:26,h=V?26:13;cellsRect(x-w/2,y-h/2,w,h,i=>{parkCell[i]=id;scl[i]=0;(parked[id].cells=parked[id].cells||[]).push(i)})}}
  for(const [tx,ty] of inters)lights.push({x:tx*T-RE-5,y:ty*T-RE-5});
  for(const [tx,ty] of roadTiles){if(rc[ty*MW+tx]===1&&!(xi[tx]>=0&&yi[ty]>=0)&&(tx+ty)%2===0){if(xi[tx]>=0)lights.push({x:tx*T-RE-5,y:ty*T+T/2});else lights.push({x:tx*T+T/2,y:ty*T-RE-5})}}
@@ -445,9 +456,9 @@ const lift=(x,y,h)=>[x+(x-cam.x)*h/CAMH,y+(y-cam.y)*h/CAMH];
 function liftLocal(o,h){const dx=(o.x-cam.x)*h/CAMH,dy=(o.y-cam.y)*h/CAMH,c=Math.cos(o.a),s=Math.sin(o.a);return[dx*c+dy*s,-dx*s+dy*c]}
 function prepBld(it,R){
  const st=it.s,r=it.r;
- const H={hall:30,stadium:46,house:17,shop:19+r*6,tower:42+r*70,hosp:52,school:25,fire:24,mall:28,garage:26,grocery:24,terminal:34,ctower:110,hangar:42}[st]||20;it.hh=H;
+ const H={rock:16,lodge:26,hall:30,stadium:46,house:17,shop:19+r*6,tower:42+r*70,hosp:52,school:25,fire:24,mall:28,garage:26,grocery:24,terminal:34,ctower:110,hangar:42}[st]||20;it.hh=H;
  const tc=['#5d6670','#6e6a66','#4f5966','#6a6f74','#58606b'][Math.floor(r*5)],sc=['#a89a84','#8d9aa3','#9c8f7a','#a3a8ad'][Math.floor(r*4)];
- const base={house:it.rf,tower:tc,shop:sc,hosp:'#cfd5da',school:'#9a4b38',fire:'#a3241d',mall:'#8c939b',garage:'#646c78',grocery:'#3f7a4a',terminal:'#b9c2cb',ctower:'#8a939c',hangar:'#78818b',hall:'#8f4a37',stadium:'#7d858e'}[st]||'#777777';
+ const base={house:it.rf,tower:tc,shop:sc,hosp:'#cfd5da',school:'#9a4b38',fire:'#a3241d',mall:'#8c939b',garage:'#646c78',grocery:'#3f7a4a',terminal:'#b9c2cb',ctower:'#8a939c',hangar:'#78818b',rock:'#7a7f86',lodge:'#7a5236',hall:'#8f4a37',stadium:'#7d858e'}[st]||'#777777';
  const bc=base.startsWith('#')?base:'#777777';
  it.wc=shade(bc,st==='house'?-55:-48);it.wc2=shade(bc,st==='house'?-35:-28);it.mc=bc;
  const cv2=document.createElement('canvas');cv2.width=Math.max(1,it.w);cv2.height=Math.max(1,it.h);const g=cv2.getContext('2d');g.translate(-it.x,-it.y);drawItem(g,it,R,true);it.rc=cv2;
@@ -538,6 +549,8 @@ function drawItem(b,it,R,noSh){
   else if(s==='school'){b.fillStyle='#9a4b38';b.fillRect(x,y,w,h);b.fillStyle='#b25a44';b.fillRect(x+4,y+4,w-8,h-8);b.fillStyle='rgba(255,255,255,.85)';b.font='700 13px Barlow Condensed, sans-serif';b.textAlign='center';b.fillText('SCHOOL',x+w/2,y+h/2+4)}
   else if(s==='fire'){b.fillStyle='#a3241d';b.fillRect(x,y,w,h);b.fillStyle='#bf3027';b.fillRect(x+4,y+4,w-8,h-8);b.fillStyle='#fff';b.font='700 14px Barlow Condensed, sans-serif';b.textAlign='center';b.fillText('FIRE STATION 7',x+w/2,y+h/2+5)}
   else if(s==='mall'){b.fillStyle='#8c939b';b.fillRect(x,y,w,h);b.fillStyle='#9fa7af';b.fillRect(x+5,y+5,w-10,h-10);b.fillStyle='#7aa7c7';for(let k=0;k<4;k++)b.fillRect(x+w*(.15+k*.2),y+h*.3,w*.1,h*.4);b.fillStyle='#fff';b.font='700 15px Barlow Condensed, sans-serif';b.textAlign='center';b.fillText('NORTHGATE MALL',x+w/2,y+h-10)}
+  else if(s==='rock'){b.fillStyle='#6b7077';rr(b,x,y,w,h,Math.min(w,h)*.4);b.fill();b.fillStyle='#868b92';rr(b,x+w*.15,y+h*.12,w*.55,h*.5,Math.min(w,h)*.3);b.fill()}
+  else if(s==='lodge'){b.fillStyle='#7a5236';b.fillRect(x,y,w,h);b.fillStyle='#5e3e28';b.fillRect(x,y+h/2-2,w,4);b.fillStyle='#fff';b.font='700 13px Barlow Condensed, sans-serif';b.textAlign='center';b.fillText('SKI LODGE',x+w/2,y+h/2-6)}
   else if(s==='hall'){b.fillStyle='#8f4a37';b.fillRect(x,y,w,h);b.fillStyle='#a8573f';b.fillRect(x+4,y+4,w-8,h-8);b.fillStyle='#5b6b73';b.fillRect(x+w/2-6,y+h/2-6,12,12)}
   else if(s==='stadium'){b.fillStyle='#7d858e';b.fillRect(x,y,w,h);b.fillStyle='#9aa2aa';b.beginPath();b.ellipse(x+w/2,y+h/2,w*.46,h*.44,0,0,7);b.fill();b.fillStyle='#3f7d3a';b.beginPath();b.ellipse(x+w/2,y+h/2,w*.32,h*.28,0,0,7);b.fill();b.strokeStyle='rgba(255,255,255,.8)';b.lineWidth=1.5;b.strokeRect(x+w*.24,y+h*.32,w*.52,h*.36);b.beginPath();b.moveTo(x+w/2,y+h*.32);b.lineTo(x+w/2,y+h*.68);b.stroke()}
   else if(s==='grocery'){b.fillStyle='#3f7a4a';b.fillRect(x,y,w,h);b.fillStyle='#4d8f58';b.fillRect(x+5,y+5,w-10,h-10);b.fillStyle='#fff';b.font='800 18px Barlow Condensed, sans-serif';b.textAlign='center';b.fillText('FRESH MART',x+w/2,y+h/2+6)}
@@ -593,6 +606,7 @@ function newSession(mode){
  if(mode==='career')storm=S.brief.storm;
  else if(mode==='free')storm={n:'Free plow',c:'',w:10,total:0,temp:-5,start:22,dayS:false,traffic:12,pre:3,free:1};
  else storm={n:'Demo',w:8,total:0,temp:-4,start:22,traffic:14,pre:4,free:1};
+ if(C.style==='mountain'&&storm.pre<300){storm=Object.assign({},storm,{pre:305,total:Math.max(storm.total||0,320),start:7,dayS:false,temp:-9})}
  stormNorm(storm);
  G={mode,storm,t:0,rt:0,rate:0,fallen:storm.pre,ap:65,apS:0,apN:0,cm:0,cl:0,L:{piece:0,jobs:0,contracts:0,dump:0,crew:0,fuel:0,salt:0,repair:0,claims:0,bonus:0,tips:0,tow:0,tickets:0,ins:0,saltB:0,iceB:0,fines:0,flights:0},tickets:0,insN:0,saltC:0,tows:[],haul:[],planes:[],landed:0,diverted:0,incur:0,maxPile:0,corral:0,earlyDone:0,mult:C.site?2:1,apMin:65,freed:0,cleared:0,goals:[],
   jobs:[],jdone:0,jfail:0,nextJob:mode==='career'?30:45,cars:[],crew:[],amb:[],parts:[],msgs:[],inc:0,moved:0,cr:0,dark:darkAt(storm.start),paused:false,over:false,
@@ -602,16 +616,19 @@ function newSession(mode){
  for(let i=0;i<N;i++){const s=surf[i];snow[i]=s===4||s===7||s===8?0:storm.pre*(s===0?1.15:1)*(.8+R()*.4);ice[i]=0;salt[i]=0;heat[i]=0}
  if(mode==='demo'){for(let i=0;i<N;i++)if(scl[i])snow[i]*=1.6}
  shadeAll();
- G.traffic=Math.max(6,storm.traffic+(C.style==='downtown'?6:C.style==='suburb'?-3:0));const nc=G.traffic+(mode==='demo'?4:0);for(let k=0;k<nc;k++)spawnCar(R);
- const nCrew=mode==='career'?S.brief.crew:mode==='demo'?2:0;
+ G.traffic=C.style==='mountain'?0:Math.max(6,storm.traffic+(C.style==='downtown'?6:C.style==='suburb'?-3:0));const nc=C.style==='mountain'?0:G.traffic+(mode==='demo'?4:0);for(let k=0;k<nc;k++)spawnCar(R);
+ const nCrew=C.style==='mountain'?0:mode==='career'?S.brief.crew:mode==='demo'?2:0;
  for(let k=0;k<nCrew;k++)spawnCrew(k);
  if(mode==='career'){G.L.crew=nCrew*CREW_COST;G.goals=S.brief.goals||[];G.contracts=S.brief.contracts.filter(c=>c.acc).map(c=>({...c,lot:C.lots[c.lot],frac:0}))}
  P=mode==='demo'?null:makePlayer(mode==='career'?S.sel:'pickup');
- cam.x=P?P.x:G.crew[0].x;cam.y=P?P.y:G.crew[0].y;cam.z=1;
+ {const f=P||G.crew[0]||{x:C.sp.depot.px,y:C.sp.depot.py};cam.x=f.x;cam.y=f.y}cam.z=1;
  updateConditions();
  return G;
 }
-function vdef(key){const b=VEH[key];if(!(C&&C.site))return b;return Object.assign({},b,{n:'Heavy '+b.n,len:Math.round(b.len*1.3),wid:Math.round(b.wid*1.25),bw:Math.round(b.bw*1.6),push:b.push*2,salt:b.salt*2,fuel:b.fuel*1.5,cap:(b.cap||0)*2,spd:b.spd*1.08,acc:b.acc*1.1,thr:b.thr?b.thr*1.3:b.thr})}
+const TUNE=[{k:'pw',n:'Engine tune',d:'+8% top speed, +10% acceleration, +15% pushing power'},{k:'bw',n:'Blade and bucket',d:'+8% blade width, +10% bucket or tank size'},{k:'cap',n:'Endurance',d:'+25% salt, +20% fuel'}],TMAX=5;
+const tuneCost=(k,l)=>Math.round((800+VEH[k].p*.12)*(l+1)/100)*100;
+function vtuned(key){const b0=VEH[key],t=(G&&G.mode==='career'&&S&&S.vt&&S.vt[key])||null;if(!t)return b0;const a=t.pw||0,w=t.bw||0,c=t.cap||0;return Object.assign({},b0,{spd:b0.spd*(1+.08*a),acc:b0.acc*(1+.1*a),push:b0.push*(1+.15*a),bw:b0.bw*(1+.08*w),cap:(b0.cap||0)*(1+.1*w),salt:b0.salt*(1+.25*c),fuel:b0.fuel*(1+.2*c)})}
+function vdef(key){const b=vtuned(key);if(!(C&&C.site))return b;return Object.assign({},b,{n:'Heavy '+b.n,len:Math.round(b.len*1.3),wid:Math.round(b.wid*1.25),bw:Math.round(b.bw*1.6),push:b.push*2,salt:b.salt*2,fuel:b.fuel*1.5,cap:(b.cap||0)*2,spd:b.spd*1.08,acc:b.acc*1.1,thr:b.thr?b.thr*1.3:b.thr})}
 function makePlayer(key){const d=vdef(key),u=G.up,dp=C.sp.depot;return{k:key,d,x:dp.px,y:dp.py,a:-Math.PI/2,vx:0,vy:0,steer:0,blade:true,ang:0,salt:false,lights:true,
  fuelMax:d.fuel*(1+.4*u.tank),fuel:d.fuel*(1+.4*u.tank),saltMax:d.salt*(1+.4*u.hopper),saltKg:d.salt*(1+.4*u.hopper),dmg:0,load:0,cap:(d.cap||0)*(1+.2*u.blade),bw:d.bw*(1+.1*u.blade),drag:0,tow:0,mu:1,vf:0,svc:false,lowF:0,lowS:0}}
 
@@ -890,7 +907,7 @@ function updatePlayer(dt){
  let fx=Math.cos(P.a),fy=Math.sin(P.a);
  let vf=P.vx*fx+P.vy*fy,vl=-P.vx*fy+P.vy*fx;
  const ci=cellOf(P.x,P.y),dep=snow[ci],ic=ice[ci],sf=surf[ci];
- let mu=d.tracks?1.15:(sf===0?.78:1)/(1+dep/28)*(1-.55*Math.min(1,ic))*(1+.1*u.tires);mu=clamp(mu,.18,1.4);P.mu=mu;
+ const depE=C.style==='mountain'?Math.min(dep,d.deep||d.tracks?20:60):(d.deep?Math.min(dep,20):dep);let mu=d.tracks?1.15:(sf===0?.78:1)/(1+depE/28)*(1-.55*Math.min(1,ic))*(1+.1*u.tires);mu=clamp(mu,.18,1.4);P.mu=mu;
  const pw=1+.08*u.engine,maxS=Math.min(d.spd*pw*(1-P.dmg/260)*(P.fuel>0?1:.3),OPT.limit?OPT.limit/.16:1e9);
  const ks=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);
  const thr=Math.max(K.ArrowUp||K.KeyW?1:0,inp.tg),brk=Math.max(K.ArrowDown||K.KeyS?1:0,inp.tb);
@@ -899,9 +916,9 @@ function updatePlayer(dt){
  if(thr>0)acc=vf<-8?520*mu:d.acc*pw*Math.min(1,mu*1.35)*thr;
  if(brk>0)acc+=vf>8?-560*mu*brk:-d.acc*.6*Math.min(1,mu*1.35)*brk;
  vf+=acc*dt;
- vf-=vf*(d.tracks?.3:(.3+dep*.014+(sf===0?.9:0)))*dt;
+ vf-=vf*(d.tracks?.3:(.3+depE*.014+(sf===0?.9:0)))*dt;
  if(!thr&&!brk)vf-=Math.sign(vf)*Math.min(Math.abs(vf),45*dt);
- if(vf>0)vf=Math.max(0,vf-P.drag*(d.tracks?.3:1)*dt);
+ if(vf>0)vf=Math.max(0,vf-P.drag*(d.tracks?.3:d.deep?.35:1)*dt);
  vf=clamp(vf,-maxS*.42,maxS);
  vl*=Math.exp(-dt*15*mu*(d.agile?2:1));
  P.steer+=(inp.steer-P.steer)*Math.min(1,dt*(inp.steer===0?6:d.agile?6:3.2));
@@ -919,9 +936,9 @@ function updatePlayer(dt){
   if(pen(P.x,P.y,P.a)>0)unstick(d)}
  P.vf=vf;
  collideObjs();
- bladeWork(dt,vf);
+ bladeWork(dt,vf);if(C.style==='mountain')P.drag=Math.min(P.drag,d.acc*(1+.08*u.engine)*(d.deep||d.tracks?.85:.6));
  if(P.salt&&P.saltKg>0&&(Math.abs(vf)>8||(d.t==='jet'&&P.blade))){const cells=[];let bx,by;
-  if(d.t==='vplow'){const bw=P.bw,cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx;frameNo++;for(let k=1;k<=2;k++){const bx2=cx0-fx*(bw*.12+CS*k),by2=cy0-fy*(bw*.12+CS*k);for(let q=-bw/2;q<=bw/2;q+=CS*.75){const i=cellOf(bx2+rx*q,by2+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
+  if(d.t==='vplow'||d.wsalt){const bw=P.bw,cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx;frameNo++;for(let k=1;k<=2;k++){const bx2=cx0-fx*(bw*.12+CS*k),by2=cy0-fy*(bw*.12+CS*k);for(let q=-bw/2;q<=bw/2;q+=CS*.75){const i=cellOf(bx2+rx*q,by2+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
   else if(d.t==='brine'){const bw=P.bw,rx=-fy,ry=fx;frameNo++;for(let k=1;k<=3;k++){const bx2=P.x-fx*(d.len/2+CS*k),by2=P.y-fy*(d.len/2+CS*k);for(let q=-bw/2;q<=bw/2;q+=CS*.75){const i=cellOf(bx2+rx*q,by2+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
   else if(d.t==='jet'){const cx0=P.x+fx*(d.len/2+5),cy0=P.y+fy*(d.len/2+5),rx=-fy,ry=fx,L2=d.len*2.2;bx=cx0+fx*L2*.5;by=cy0+fy*L2*.5;frameNo++;for(let dd=8;dd<L2;dd+=8){const w=8+dd*.38;for(let q=-w;q<=w;q+=8){const i=cellOf(cx0+fx*dd+rx*q,cy0+fy*dd+ry*q);if(stamp[i]!==frameNo&&!solidAt(i)){stamp[i]=frameNo;cells.push(i)}}}}
   else{bx=P.x-fx*(d.len/2+8);by=P.y-fy*(d.len/2+8);for(let yy=by-34;yy<=by+34;yy+=CS)for(let xx=bx-34;xx<=bx+34;xx+=CS){if(Math.hypot(xx-bx,yy-by)>34)continue;const i=cellOf(xx,yy);if(!solidAt(i))cells.push(i)}}
@@ -1043,6 +1060,8 @@ const GOALS=[
  {id:'ap40',n:'Never let approval drop below 40',pay:150,chk:g=>g.apMin>=40},
  {id:'free3',n:'Free 3 stuck cars',pay:150,chk:g=>g.freed>=3},
  {id:'streets8',n:'Fully clear 8 streets',pay:200,chk:g=>g.cleared>=8},
+ {id:'pass50',n:'Open at least 50% of the Mountain Pass',pay:1500,only:['mountain'],chk:g=>(g.mfrac||0)>=.5},
+ {id:'pass90',n:'Open 90% of the Mountain Pass',pay:4000,only:['mountain'],chk:g=>(g.mfrac||0)>=.9},
  {id:'kickoff',n:'Have 4 stadium lots cleared by kickoff (halfway)',pay:500,only:['stadium'],chk:g=>(g.kick||0)>=4},
  {id:'er5',n:'Finish 5 ambulance runs',pay:450,only:['hospital'],chk:g=>(g.ambDone||0)>=5},
  {id:'flights4',n:'Land 4 flights with no diversions',pay:500,only:['airport'],chk:g=>g.landed>=4&&g.diverted===0},
@@ -1096,7 +1115,15 @@ function newJob(){
   return{ty,label:lab,sub:'from '+streetAt(s[0],s[1]),cells,tiles:path,thr:1.5,need:.9,tmax:75+path.length*6,t:75+path.length*6,reward:130+path.length*13,ap:6,col:'#ff4d3d',path,mx:s[0]*T+T/2,my:s[1]*T+T/2,frac:0,kind:ty==='bus'?'bus':dest===C.sp.hosp?'amb':'fire'}}
  return null;
 }
+function mountainTick(dt){
+ G.acc.mt=(G.acc.mt||0)+dt;if(G.acc.mt>=1){G.acc.mt=0;let ok=0;for(let k=0;k<localIdx.length;k++){const i=localIdx[k];if(snow[i]<8)ok++}G.mfrac=ok/localIdx.length;
+  const ms=[25,50,75,90];for(const m of ms)if(G.mfrac*100>=m&&!(G.fl['m'+m])){G.fl['m'+m]=1;radio('Mountain pass '+m+'% open!'+(m>=75?' The lodge is reachable.':''),'good');sfx('cash')}}
+ if(G.avT==null)G.avT=80+Math.random()*40;G.avT-=dt;
+ if(!G.avW&&G.avT<=8){const cand=C.roadTiles.filter(([x,y])=>!P||Math.abs(x*T+T/2-P.x)+Math.abs(y*T+T/2-P.y)>T*4);const t=cand[Math.floor(Math.random()*cand.length)];if(t){G.avW=t;radio('AVALANCHE WARNING: snow is about to come down on '+streetAt(t[0],t[1])+'!','bad');sfx('radio')}}
+ if(G.avT<=0){const t=G.avW;G.avW=null;G.avT=70+Math.random()*50;if(t){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!isRoadT(t[0]+dx,t[1]+dy))continue;for(const i of tileCells(t[0]+dx,t[1]+dy,true)){if(solidAt(i))continue;snow[i]+=dx||dy?70:140;mark(i)}}G.shake=Math.max(G.shake,P&&Math.hypot(t[0]*T-P.x,t[1]*T-P.y)<600?10:3);sfx('crash',.8);G.avN=(G.avN||0)+1;radio('Avalanche! '+streetAt(t[0],t[1])+' is buried again.','bad')}}
+}
 function updateJobs(dt){
+ if(C.style==='mountain')return;
  if(G.mode!=='career'&&G.mode!=='free')return;
  G.nextJob-=dt;const maxJ=C.style==='hospital'?3:G.mode==='career'?(S.day>=6?3:2):2;
  if(G.nextJob<=0&&(G.mode==='free'||G.t<SHIFT-60)){G.nextJob=C.style==='hospital'?22+Math.random()*14:45+Math.random()*30;if(G.jobs.length<maxJ){const j=newJob();if(j){const rl=(G.up&&G.up.radio)||0;j.reward=Math.round(j.reward*(G.mult||1)*(1+.1*rl));j.t*=1+.15*rl;j.tmax=j.t;G.jobs.push(j);radio('Dispatch: '+j.label+(j.sub?' '+j.sub:'')+'. Reward '+fmt$(j.reward)+'.','job');sfx('radio')}}}
@@ -1117,7 +1144,7 @@ function updateConditions(){
  tileCond.fill(0);tileN.fill(0);
  let sm=0;for(let k=0;k<mainIdx.length;k++){const i=mainIdx[k],v=snow[i]+ice[i]*4;sm+=v;const t=cellTile[i];if(t>=0){tileCond[t]+=v;tileN[t]++}}
  let sl=0;for(let k=0;k<localIdx.length;k++){const i=localIdx[k],v=snow[i]+ice[i]*4;sl+=v;const t=cellTile[i];if(t>=0){tileCond[t]+=v;tileN[t]++}}
- G.cm=sm/mainIdx.length;G.cl=sl/localIdx.length;
+ G.cm=mainIdx.length?sm/mainIdx.length:0;G.cl=localIdx.length?sl/localIdx.length:0;
  for(let t=0;t<MW*MH;t++)if(tileN[t])tileCond[t]/=tileN[t];
  if(C.site){for(const L of C.lots){let a=0;for(const i of L.cells)a+=snow[i]+ice[i]*4;L.cond=L.cells.length?a/L.cells.length:0}if(C.runway){let a=0;for(const i of C.runway.cells)a+=snow[i]+ice[i]*4;C.runway.cond=a/C.runway.cells.length}}
  for(const c of G.contracts){if(c.done)continue;let ok=0;for(const i of c.lot.cells)if(snow[i]<1.3){ok++;lotLatch[i]=1}c.frac=ok/c.lot.cells.length;
@@ -1128,6 +1155,7 @@ function approvalTick(dt){
  if(C.style==='stadium'&&G.t>=SHIFT/2&&G.kick==null&&(G.mode==='career'||G.mode==='free')){G.kick=C.lots.filter(L=>{let ok=0;for(const i of L.cells)if(snow[i]<1.3)ok++;return L.cells.length&&ok/L.cells.length>=.85}).length;const pay=G.kick*60*(G.mult||1);if(G.mode==='career')G.L.bonus+=pay;G.ap=clamp(G.ap+(G.kick>=4?6:-4),0,100);radio('KICKOFF! '+G.kick+' lots were ready for the fans'+(G.mode==='career'&&pay?' (+'+fmt$(pay)+')':'')+'.',G.kick>=4?'good':'bad');sfx('horn')}
  if(G.mode==='career'){G.apMin=Math.min(G.apMin,G.ap);G.acc.sb=(G.acc.sb||0)+dt;if(G.acc.sb>=2){G.acc.sb=0;streetBonuses()}}
  if(G.mode==='demo')return;
+ if(C.style==='mountain'){G.ap=70;G.apS+=70*dt;G.apN+=dt;return}
  let d=clamp(.2*(1-G.cm/5),-.25,.2)+clamp(.08*(1-G.cl/10),-.1,.07)-Math.min(.12,G.stuckN*.03);d=Math.max(d,-.3);if(d<0)d*=1-.1*((G&&G.up&&G.up.pr)||0);
  if(G.mode==='career'){const w=G.fl;if(G.ap<40&&!w.w40){w.w40=1;radio('Dispatch: approval is slipping ('+Math.round(G.ap)+'). Get back on the main roads!','bad');sfx('radio')}if(G.ap<20&&!w.w20){w.w20=1;radio('Dispatch: last warning! Approval '+Math.round(G.ap)+'. Clear main roads now or you get pulled off.','bad');sfx('radio')}if(G.ap>50)w.w40=0;if(G.ap>30)w.w20=0}
  G.ap=clamp(G.ap+d*dt,0,100);G.apS+=G.ap*dt;G.apN+=dt;
@@ -1149,7 +1177,7 @@ function update(dt){
  for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.93;p.vy*=.93;p.l-=dt}G.parts=G.parts.filter(p=>p.l>0);
  G.acc.sv=(G.acc.sv||0)+dt;if(G.acc.sv>=20){G.acc.sv=0;saveShift()}
  G.acc.cond+=dt;if(G.acc.cond>=.5){updateConditions();approvalTick(G.acc.cond);updateJobs(G.acc.cond);G.acc.cond=0}
- if(G.mode==='career'||G.mode==='free'){emergencyTick(dt);updateFlights(dt)}
+ if(G.mode==='career'||G.mode==='free'){if(C.style==='mountain')mountainTick(dt);else{emergencyTick(dt);updateFlights(dt)}}
  if(G.mode==='career'&&S.day===1)tutorial();
  if(G.mode==='career'&&G.t>=SHIFT&&!G.over)endShift();
  G.shake*=Math.exp(-dt*8);
@@ -1222,7 +1250,7 @@ function drawVeh(c,v,d,t){
  const L=d.len,Wd=d.wid,hl=L/2,hw=Wd/2;
  c.fillStyle='rgba(0,0,0,.32)';rr(c,-hl+4,-hw+5,L+4,Wd,5);c.fill();
  c.fillStyle='#141619';
- const ax=v.k==='atv'?[-hl+5,hl-5]:v.k==='cat'?[]:v.k==='tandem'||v.k==='wing'||v.k==='brine'||v.k==='broom'||v.k==='towplow'?[-hl+8,-hl+19,hl-11]:v.k==='grader'?[-hl+7,-hl+18,hl-8]:v.k==='melter'?[-hl+8,-hl+20,hl-11]:v.k==='loader'?[-hl+9,hl-12]:[-hl+7,hl-10];
+ const ax=v.k==='atv'?[-hl+5,hl-5]:v.k==='cat'?[]:v.k==='tandem'||v.k==='wing'||v.k==='brine'||v.k==='broom'||v.k==='towplow'||v.k==='wedge'||v.k==='rotary'?[-hl+8,-hl+19,hl-11]:v.k==='grader'?[-hl+7,-hl+18,hl-8]:v.k==='melter'?[-hl+8,-hl+20,hl-11]:v.k==='loader'?[-hl+9,hl-12]:[-hl+7,hl-10];
  const tw=v.k==='loader'?12:10,th=v.k==='loader'?6:4.5;
  for(const x of ax){c.fillRect(x-tw/2,-hw-th/2,tw,th);c.fillRect(x-tw/2,hw-th/2,tw,th)}
  // front implement
@@ -1245,10 +1273,10 @@ function drawVeh(c,v,d,t){
  else if(v.k==='brine'){c.fillStyle='#c9d2db';rr(c,-hl,-hw+2,L-19,Wd-4,Wd/2-2);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-hl+4,-hw+4,L-27,3);c.fillStyle='#2a7fbf';c.fillRect(-hl+6,-2,L-31,4);c.fillStyle='#444';c.fillRect(-hl-4,-v.bw/2,3,v.bw);if(v.salt){c.fillStyle='rgba(180,220,255,.5)';for(let q=-v.bw/2;q<v.bw/2;q+=8)c.fillRect(-hl-10-Math.random()*6,q,5,2)}c.fillStyle=d.col;rr(c,hl-18,-hw,18,Wd,4);c.fill();c.fillStyle=shade(d.col,-35);rr(c,hl-16,-hw+2,9,Wd-4,2);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-15,-hw+1,3,Wd-2)}
  else if(v.k==='grader'){c.fillStyle=d.col;rr(c,-hl,-hw+2,22,Wd-4,3);c.fill();c.fillStyle=shade(d.col,-30);c.fillRect(-hl+22,-3,L-26,6);c.fillStyle='#333';c.save();c.translate(-hl+L*.5,0);c.rotate(.5);c.fillStyle='#9aa1a8';c.fillRect(-2,-v.bw*.38,4,v.bw*.76);c.restore();c.fillStyle=d.col;rr(c,hl-12,-hw+3,12,Wd-6,3);c.fill()}
  else if(v.k==='melter'){c.fillStyle=d.col;rr(c,-hl,-hw,L-16,Wd,4);c.fill();c.fillStyle='#6e757e';rr(c,-hl+3,-hw+3,L-24,Wd-6,4);c.fill();const f=v.cap?v.load/v.cap:0;c.fillStyle='rgba(120,190,255,.75)';c.fillRect(-hl+5,-hw+5,(L-28)*f,Wd-10);c.fillStyle='#333';c.beginPath();c.arc(-hl+10,0,4,0,7);c.fill();c.fillStyle=d.col;rr(c,hl-16,-hw,16,Wd,4);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6)}
- else if(v.k==='tandem'||v.k==='wing'){if(v.k==='wing'){c.save();c.translate(-4,(v.ang||1)>=0?hw:-hw);c.rotate(((v.ang||1)>=0?1:-1)*.5);c.fillStyle=v.blade?'#ffb21a':'#d8961a';c.fillRect(-14,-2,30,5);c.restore()}c.fillStyle='#6e757e';rr(c,-hl,-hw+1,L-19,Wd-2,2);c.fill();const sf=v.saltMax?v.saltKg/v.saltMax:0;c.fillStyle='#4f555d';c.fillRect(-hl+3,-hw+4,L-25,Wd-8);c.fillStyle='#c8b590';c.fillRect(-hl+3,-hw+4,(L-25)*sf,Wd-8);c.fillStyle='rgba(0,0,0,.25)';for(let x=-hl+6;x<hl-22;x+=7)c.fillRect(x,-hw+1,1.5,Wd-2);c.fillStyle='#333';c.beginPath();c.arc(-hl-3,0,4.5,0,7);c.fill();
+ else if(v.k==='tandem'||v.k==='wing'||v.k==='unimog'){if(v.k==='wing'){c.save();c.translate(-4,(v.ang||1)>=0?hw:-hw);c.rotate(((v.ang||1)>=0?1:-1)*.5);c.fillStyle=v.blade?'#ffb21a':'#d8961a';c.fillRect(-14,-2,30,5);c.restore()}c.fillStyle='#6e757e';rr(c,-hl,-hw+1,L-19,Wd-2,2);c.fill();const sf=v.saltMax?v.saltKg/v.saltMax:0;c.fillStyle='#4f555d';c.fillRect(-hl+3,-hw+4,L-25,Wd-8);c.fillStyle='#c8b590';c.fillRect(-hl+3,-hw+4,(L-25)*sf,Wd-8);c.fillStyle='rgba(0,0,0,.25)';for(let x=-hl+6;x<hl-22;x+=7)c.fillRect(x,-hw+1,1.5,Wd-2);c.fillStyle='#333';c.beginPath();c.arc(-hl-3,0,4.5,0,7);c.fill();
   c.fillStyle=d.col;rr(c,hl-18,-hw,18,Wd,4);c.fill();c.fillStyle=shade(d.col,-35);rr(c,hl-16,-hw+2,9,Wd-4,2);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+3,2.5,Wd-6);c.fillStyle='#ffb020';c.fillRect(hl-15,-hw+1,3,Wd-2)}
  else if(v.k==='jet'){c.fillStyle=d.col;rr(c,-hl,-hw,L,Wd,4);c.fill();c.fillStyle='#7a838c';rr(c,-hl+4,-hw+3,L*.62,Wd-6,6);c.fill();c.fillStyle='#5a626b';for(let x=-hl+8;x<-hl+L*.6;x+=6)c.fillRect(x,-hw+3,2,Wd-6);c.fillStyle='#2b3036';c.beginPath();c.ellipse(-hl+L*.62,0,4,Wd/2-4,0,0,7);c.fill();c.fillStyle=shade(d.col,-30);rr(c,hl-16,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-6,-hw+4,2.5,Wd-8)}
- else if(v.k==='vplow'){c.fillStyle=d.col;rr(c,-hl,-hw,L,Wd,4);c.fill();c.fillStyle='#6e757e';rr(c,-hl+2,-hw+2,L-22,Wd-4,2);c.fill();c.fillStyle='rgba(0,0,0,.25)';for(let x=-hl+6;x<hl-24;x+=7)c.fillRect(x,-hw+2,1.5,Wd-4);c.fillStyle=shade(d.col,-35);rr(c,hl-18,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-8,-hw+4,2.5,Wd-8);c.fillStyle='#ffb020';c.fillRect(hl-16,-hw+1,3,Wd-2)}
+ else if(v.k==='vplow'||v.k==='wedge'){c.fillStyle=d.col;rr(c,-hl,-hw,L,Wd,4);c.fill();c.fillStyle='#6e757e';rr(c,-hl+2,-hw+2,L-22,Wd-4,2);c.fill();c.fillStyle='rgba(0,0,0,.25)';for(let x=-hl+6;x<hl-24;x+=7)c.fillRect(x,-hw+2,1.5,Wd-4);c.fillStyle=shade(d.col,-35);rr(c,hl-18,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-8,-hw+4,2.5,Wd-8);c.fillStyle='#ffb020';c.fillRect(hl-16,-hw+1,3,Wd-2)}
  else if(v.k==='hyper'){c.fillStyle=d.col;rr(c,-hl,-hw,L-12,Wd,6);c.fill();c.fillStyle='#0b1a2a';for(let x=-hl+4;x<hl-16;x+=10){c.beginPath();c.moveTo(x,-hw);c.lineTo(x+5,-hw);c.lineTo(x+9,0);c.lineTo(x+5,hw);c.lineTo(x,hw);c.lineTo(x+4,0);c.closePath();c.fill()}c.fillStyle='#ff2fd0';c.fillRect(-hl,-1.5,L-12,3);c.fillStyle='#111';rr(c,hl-24,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-15,-hw+4,2.5,Wd-8)}
  else if(v.k==='loader'){c.fillStyle=d.col;rr(c,-hl,-hw,L*.52,Wd,5);c.fill();c.fillStyle='rgba(0,0,0,.3)';for(let y=-hw+4;y<hw-3;y+=4)c.fillRect(-hl+2,y,6,2);c.fillStyle='#262b31';rr(c,-hl+L*.26,-hw+3,L*.22,Wd-6,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(-hl+L*.26+2,-hw+5,L*.18,Wd-10);c.fillStyle='#ffb020';c.fillRect(-hl+L*.3,-hw+2,3,Wd-4);c.fillStyle='#222';c.beginPath();c.arc(1,0,5,0,7);c.fill();c.fillStyle=d.col;rr(c,4,-hw+4,hl-8,Wd-8,3);c.fill()}
  else{c.fillStyle=d.col;rr(c,-hl,-hw,L-12,Wd,4);c.fill();c.fillStyle=shade(d.col,-35);rr(c,-hl+3,-hw+3,L*.4,Wd-6,2);c.fill();c.fillStyle='#1f2a3a';rr(c,hl-24,-hw+2,12,Wd-4,3);c.fill();c.fillStyle='#9fc6e8';c.fillRect(hl-15,-hw+4,2.5,Wd-8);c.fillStyle='#ffb020';c.fillRect(hl-22,-hw+1,3,Wd-2)}
@@ -1378,8 +1406,8 @@ function hud(){
  const flOn=C.runway&&G.nextLand!=null,flTxt=flOn?Math.floor(Math.max(0,G.nextLand)/60)+':'+String(Math.floor(Math.max(0,G.nextLand)%60)).padStart(2,'0'):'';
  const emOn=G.emEnd&&G.t<G.emEnd,emL=emOn?Math.ceil(G.emEnd-G.t):0,emTxt=emOn?Math.floor(emL/60)+':'+String(emL%60).padStart(2,'0'):'';
  if(isPhone()){const pct=j=>j.tiles?(j.clr?j.clr.reduce((a,b)=>a+b,0):0)+'/'+j.tiles.length:Math.round(j.frac*100)+'%';
-  $('jobs').innerHTML=(flOn?'<div class="jc" style="--c:#fff"><i></i><span>flight '+G.flightNo+'</span><b>'+flTxt+'</b></div>':'')+(emOn?'<div class="jc" style="--c:#ff5a4f"><i></i><span>emergency</span><b>'+emTxt+'</b></div>':'')+G.jobs.map(j=>'<div class="jc" style="--c:'+j.col+'"><i></i><span>'+esc(jShort(j).split(':')[0].toLowerCase())+'</span><b>'+pct(j)+' · '+Math.max(0,Math.ceil(j.t))+'s</b></div>').join('')+(G.mode==='career'?G.contracts.map(c=>'<div class="jc" style="--c:'+(c.done?'#3ddc84':'#5fe0ff')+'"><i></i><span>lot contract</span><b>'+(c.done?'done ✓':Math.round(c.frac*100)+'%/85')+'</b></div>').join(''):'')}
- else $('jobs').innerHTML=(flOn?'<div class="job panel" style="--c:#fff"><b>Flight '+G.flightNo+' landing</b><div class="jm"><span>Runway must be 80% clear, and stay off it</span><span>'+flTxt+'</span></div></div>':'')+(emOn?'<div class="job panel" style="--c:#ff5a4f"><b>State of emergency</b><div class="jm"><span>Roads closed to traffic</span><span>'+emTxt+' left</span></div></div>':'')+G.jobs.map(j=>'<div class="job panel" style="--c:'+j.col+'"><b>'+esc(j.label)+'</b><div class="bar"><i style="width:'+Math.round(j.frac/j.need*100)+'%"></i></div><div class="jm"><span>'+(j.tiles?(j.clr?j.clr.reduce((a,b)=>a+b,0):0)+' of '+j.tiles.length+' blocks clear':Math.round(j.frac*100)+'% clear')+'</span><span>'+Math.max(0,Math.ceil(j.t))+'s · '+fmt$(j.reward)+'</span></div></div>').join('')+
+  $('jobs').innerHTML=(C.style==='mountain'?'<div class="jc" style="--c:#7fd3ff"><i></i><span>pass open</span><b>'+Math.round((G.mfrac||0)*100)+'%</b></div>'+(G.avW?'<div class="jc" style="--c:#ff5a4f"><i></i><span>avalanche!</span><b>'+Math.ceil(G.avT)+'s</b></div>':''):'')+(flOn?'<div class="jc" style="--c:#fff"><i></i><span>flight '+G.flightNo+'</span><b>'+flTxt+'</b></div>':'')+(emOn?'<div class="jc" style="--c:#ff5a4f"><i></i><span>emergency</span><b>'+emTxt+'</b></div>':'')+G.jobs.map(j=>'<div class="jc" style="--c:'+j.col+'"><i></i><span>'+esc(jShort(j).split(':')[0].toLowerCase())+'</span><b>'+pct(j)+' · '+Math.max(0,Math.ceil(j.t))+'s</b></div>').join('')+(G.mode==='career'?G.contracts.map(c=>'<div class="jc" style="--c:'+(c.done?'#3ddc84':'#5fe0ff')+'"><i></i><span>lot contract</span><b>'+(c.done?'done ✓':Math.round(c.frac*100)+'%/85')+'</b></div>').join(''):'')}
+ else $('jobs').innerHTML=(C.style==='mountain'?'<div class="job panel" style="--c:#7fd3ff"><b>Open the Mountain Pass</b><div class="bar"><i style="width:'+Math.round((G.mfrac||0)*100)+'%"></i></div><div class="jm"><span>'+Math.round((G.mfrac||0)*100)+'% of the road open</span><span>75% = cleared</span></div></div>'+(G.avW?'<div class="job panel" style="--c:#ff5a4f"><b>Avalanche warning</b><div class="jm"><span>'+esc(streetAt(G.avW[0],G.avW[1]))+'</span><span>'+Math.ceil(G.avT)+'s</span></div></div>':''):'')+(flOn?'<div class="job panel" style="--c:#fff"><b>Flight '+G.flightNo+' landing</b><div class="jm"><span>Runway must be 80% clear, and stay off it</span><span>'+flTxt+'</span></div></div>':'')+(emOn?'<div class="job panel" style="--c:#ff5a4f"><b>State of emergency</b><div class="jm"><span>Roads closed to traffic</span><span>'+emTxt+' left</span></div></div>':'')+G.jobs.map(j=>'<div class="job panel" style="--c:'+j.col+'"><b>'+esc(j.label)+'</b><div class="bar"><i style="width:'+Math.round(j.frac/j.need*100)+'%"></i></div><div class="jm"><span>'+(j.tiles?(j.clr?j.clr.reduce((a,b)=>a+b,0):0)+' of '+j.tiles.length+' blocks clear':Math.round(j.frac*100)+'% clear')+'</span><span>'+Math.max(0,Math.ceil(j.t))+'s · '+fmt$(j.reward)+'</span></div></div>').join('')+
   (G.mode==='career'?G.contracts.map(c=>'<div class="job panel" style="--c:#5fe0ff"><b>Contract: '+esc(c.lot.n)+'</b><div class="bar"><i style="width:'+Math.min(100,Math.round(c.frac/.85*100))+'%"></i></div><div class="jm"><span>'+(c.done?'Done ✓ stays clear':Math.round(c.frac*100)+'% clear (need 85%)')+'</span><span>'+fmt$(c.pay)+'</span></div></div>').join(''):'');
  if(!P)return;
  $('gSpd').textContent=Math.round(Math.abs(P.vf)*.16);
@@ -1575,6 +1603,8 @@ function helpScr(back){
   ['New places','<b>Lakeside</b> has a frozen lake in the middle of town with causeway roads. <b>College Hill</b> is a university town with big student lots. Two new job sites unlock with the others: <b>Stadium Lots</b> (clear the lots before kickoff at the halfway point) and the <b>Medical Center</b> (ambulance runs nonstop, each paying double).'],
   ['Bonus stage','Every 5 shifts, and every time you get promoted, you earn a <b>bonus stage</b>: 90 seconds driving the plow from the driver seat. Smash drifts for cash, hit green checkpoints for extra time, and dodge stalled cars, oncoming traffic and mailboxes. Your score is multiplied by your rank. Play it from the results screen or the garage. You can practice anytime from the title screen (no pay).'],
   ['Even more trucks','<b>ATV Plow</b>: a cheap, zippy four-wheeler with a mini blade for tight spots. <b>Runway Broom</b>: a spinning brush that sweeps roads to bare pavement and knocks off ice; run it behind a plow. <b>Tow Plow</b>: tows a trailer plow that swings out beside you; angle the blade to clear two lanes at once. Elite <b>Arctic Snowcat</b>: tracks that never slip or bog down, a huge blade, and lawns drive like pavement.'],
+  ['Mountain Pass','A special job site that unlocks with the others: a switchback mountain road buried under <b>10 feet of snow</b>. No traffic and no parked cars. You are paid by how much of the road you open (up to about $30,000), and avalanches can bury sections again, so watch the warnings. Open 75% to clear the pass, which unlocks the <b>Avalanche Rotary</b>. Deep-snow machines like the Snowcat, Wedge Plow and Hyper Blower shine here.'],
+  ['Tuning','The garage <b>Tuning</b> tab lets you upgrade each truck you own on its own: engine, blade, and endurance, 5 levels each.'],
   ['Trees','Run into a tree and you knock it down (a small cleanup fee) instead of getting stuck.'],
   ['Tow trucks','Parked or stuck car in your way? Stop right next to it and tap <b>Call tow truck</b> (or press <b>Y</b>). A city tow truck drives in, hooks it and hauls it away, so you can plow that curb. Each tow costs $40 and up to 2 tow trucks can work at once. Stranded-driver calls can\'t be towed: plow those out.'],
   ['Stuck cars','A car with a red <b>!</b> is stuck in deep snow. Plow the road around it: drive up behind it, then swing around through the other lane and clear the stretch in front of it. You don\'t need to clear between the car and the curb. Once the road around it is mostly clear, the driver pulls away. Stranded-driver calls (orange <b>!</b>) work the same way and pay a bonus.'],
@@ -1587,11 +1617,11 @@ function helpScr(back){
 }
 function makeBrief(){
  const R=mulberry(S.seed+S.day*7919);
- const storm=makeStorm(S.day,R);
+ let storm=makeStorm(S.day,R);if(S.city==='mountain')storm=Object.assign(storm,{n:'Mountain pass: 10 ft of snow',c:'The pass has been closed all week. Open as much of it as you can. Light snow keeps falling, and avalanches can bury sections you already cleared.',pre:305,total:320,start:7,dayS:false,temp:-9,w:14,frz:false});
  const lots=C.lots.map((l,i)=>({l,i})).filter(o=>o.l.cells.length>40);
  for(let i=lots.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[lots[i],lots[j]]=[lots[j],lots[i]]}
  const contracts=lots.slice(0,3).map(o=>({lot:o.i,n:o.l.n,pay:Math.round((o.l.cells.length*1.1+S.day*25)*(isSite(S.city)?2:1)/10)*10,acc:false}));
- const gp0=GOALS.filter(g=>!g.only||g.only.includes(S.city||'grid'));const spg=gp0.filter(g=>g.only).map(g=>g.id),gen=gp0.filter(g=>!g.only).map(g=>g.id);for(const a of [spg,gen])for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const gp=spg.length?[...spg.slice(0,2),...gen]:gen;if(gp.slice(0,3).includes('calls3')&&gp.slice(0,3).includes('calls5'))gp.splice(gp.indexOf('calls5'),1);
+ const gp0=GOALS.filter(g=>S.city==='mountain'?(g.only?g.only.includes('mountain'):g.id==='clean'):(!g.only||g.only.includes(S.city||'grid')));const spg=gp0.filter(g=>g.only).map(g=>g.id),gen=gp0.filter(g=>!g.only).map(g=>g.id);for(const a of [spg,gen])for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const gp=spg.length?[...spg.slice(0,2),...gen]:gen;if(gp.slice(0,3).includes('calls3')&&gp.slice(0,3).includes('calls5'))gp.splice(gp.indexOf('calls5'),1);
  return{day:S.day,storm,contracts,crew:0,goals:gp.slice(0,3)};
 }
 function garage(tab){
@@ -1602,7 +1632,7 @@ function garage(tab){
  const rk=rankOf(S.rep),nx=RANKS[rk+1],br=S.brief,st=br.storm,maxCrew=Math.min(3,rk);
  if(br.crew>maxCrew)br.crew=maxCrew;
  let h='<div class="ghead"><div><h2>Day '+S.day+' · '+PL(S.city||'grid').n+' Public Works</h2><div class="sub">'+RANKS[rk][1]+(nx?' · '+(nx[0]-S.rep)+' stars to '+nx[1]:' · top rank')+'</div></div><div class="money">'+fmt$(S.money)+'</div></div>';
- h+='<div class="tabs">'+[['brief','Shift briefing'],['fleet','Fleet'],['upg','Upgrades'],['stats','Record']].map(([k,l])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'">'+l+'</button>').join('')+'</div>';
+ h+='<div class="tabs">'+[['brief','Shift briefing'],['fleet','Fleet'],['tune','Tuning'],['upg','Upgrades'],['stats','Record']].map(([k,l])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'">'+l+'</button>').join('')+'</div>';
  if(tab==='brief'){
   if(S.bonus)h+='<div class="card" style="border-color:var(--yl);margin-bottom:12px"><h3>Bonus stage ready'+(S.bonus>1?' ×'+S.bonus:'')+'</h3><p>Drive from the driver seat: plow drifts, dodge stalled cars and grab checkpoints. Cash goes straight to your bank.</p><div class="row"><button class="btn sm" id="gBonus">Play bonus stage</button></div></div>';
   if(sitesOpen()&&!isSite(S.city))h+='<div class="card" style="border-color:var(--yl);margin-bottom:12px"><h3>Special job sites are open</h3><p>Mega Mall Lot, Airport Runway and Grocery Store Lot: heavy equipment, double pay, double fines. You may get sent to one after any shift, or pick one now.</p><div class="row"><button class="btn sm" id="gSites">Pick a site for tonight</button></div></div>';
@@ -1615,9 +1645,11 @@ function garage(tab){
   h+='<div class="cards" style="margin-top:12px"><div class="card"><h3>Crew trucks</h3><p>'+(maxCrew?'Hired tandem plows run their own routes, favoring main roads. '+fmt$(CREW_COST)+' each per shift.':'Reach Operator rank to hire crew.')+'</p><div class="row"><div class="step"><button id="cMinus" aria-label="Fewer crew">−</button><b>'+br.crew+'</b><button id="cPlus" aria-label="More crew">+</button></div><span class="tiny">max '+maxCrew+'</span></div></div>';
   h+='<div class="card"><h3>Your vehicle</h3><p><b>'+VEH[S.sel].n+'</b>. '+VEH[S.sel].d+'</p><div class="row"><button class="btn sm alt" data-t="fleet">Change vehicle</button></div></div></div>';
  }else if(tab==='fleet'){
-  h+='<div class="cards">'+Object.entries(VEH).map(([k,v])=>{const own=S.owned.includes(k),lock=rk<v.rk||(v.elite&&!sitesOpen());const bars=[['Speed',Math.min(1,v.spd/185)],['Power',Math.min(1,v.push/4)],['Width',Math.min(1,v.bw/46)],[v.t==='loader'?'Bucket':'Salt',v.t==='loader'||v.inf?1:Math.min(1,v.salt/4000)],['Fuel',Math.min(1,v.fuel/260)]];
+  h+='<div class="cards">'+Object.entries(VEH).map(([k,v])=>{const own=S.owned.includes(k),lock=rk<v.rk||(v.elite&&!sitesOpen())||(v.legend&&!(S.mtnClears>0));const bars=[['Speed',Math.min(1,v.spd/185)],['Power',Math.min(1,v.push/4)],['Width',Math.min(1,v.bw/46)],[v.t==='loader'?'Bucket':'Salt',v.t==='loader'||v.inf?1:Math.min(1,v.salt/4000)],['Fuel',Math.min(1,v.fuel/260)]];
    return'<div class="card"><h3>'+v.n+'</h3><p>'+v.d+'</p><div class="stat">'+bars.map(([l,x])=>'<span>'+l+'</span><div class="bar"><i style="width:'+Math.round(x*100)+'%"></i></div>').join('')+'</div><div class="row">'+
-   (own?(S.sel===k?'<span class="tag2">Selected</span>':'<button class="btn sm" data-sel="'+k+'">Select</button>'):lock?'<span class="tag2">'+(v.elite?'Unlocks when all upgrades are maxed':'Requires '+RANKS[v.rk][1])+'</span><b>'+fmt$(v.p)+'</b>':'<button class="btn sm" data-buy="'+k+'" '+(S.money<v.p?'disabled':'')+'>Buy '+fmt$(v.p)+'</button>')+'</div>'+(k==='loader'&&own?'<div class="row"><span class="tag2">Haul trucks: '+Math.max(1,S.haul||1)+' of '+HAUL_MAX+'</span>'+((S.haul||1)<HAUL_MAX?'<button class="btn sm alt" data-haul="1" '+(S.money<HAUL_COST?'disabled':'')+'>Add haul truck '+fmt$(HAUL_COST)+'</button>':'')+'</div>':k==='loader'?'<p class="tiny" style="margin-top:6px">Comes with 1 haul truck. Add up to '+HAUL_MAX+'.</p>':'')+'</div>'}).join('')+'</div>';
+   (own?(S.sel===k?'<span class="tag2">Selected</span>':'<button class="btn sm" data-sel="'+k+'">Select</button>'):lock?'<span class="tag2">'+(v.legend?'Unlocks after you clear the Mountain Pass (75%)':v.elite?'Unlocks when all upgrades are maxed':'Requires '+RANKS[v.rk][1])+'</span><b>'+fmt$(v.p)+'</b>':'<button class="btn sm" data-buy="'+k+'" '+(S.money<v.p?'disabled':'')+'>Buy '+fmt$(v.p)+'</button>')+'</div>'+(k==='loader'&&own?'<div class="row"><span class="tag2">Haul trucks: '+Math.max(1,S.haul||1)+' of '+HAUL_MAX+'</span>'+((S.haul||1)<HAUL_MAX?'<button class="btn sm alt" data-haul="1" '+(S.money<HAUL_COST?'disabled':'')+'>Add haul truck '+fmt$(HAUL_COST)+'</button>':'')+'</div>':k==='loader'?'<p class="tiny" style="margin-top:6px">Comes with 1 haul truck. Add up to '+HAUL_MAX+'.</p>':'')+'</div>'}).join('')+'</div>';
+ }else if(tab==='tune'){
+  S.vt=S.vt||{};h+='<p class="tiny" style="margin-bottom:10px">Tune each truck you own. Tuning stacks on top of your shop upgrades and only affects that truck. '+TMAX+' levels per track.</p><div class="cards">'+S.owned.map(k=>{const v=VEH[k],t=S.vt[k]||{};return'<div class="card"><h3>'+v.n+'</h3>'+TUNE.map(u=>{const l=t[u.k]||0;return'<p style="margin:8px 0 2px;color:#fff"><b>'+u.n+'</b> <span class="tiny">'+u.d+'</span></p><div class="pips">'+Array.from({length:TMAX},(_,i)=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</div>'+(l>=TMAX?'<span class="tag2">Maxed</span>':'<button class="btn sm" data-tv="'+k+'" data-tk="'+u.k+'" '+(S.money<tuneCost(k,l)?'disabled':'')+'>Level '+(l+1)+' · '+fmt$(tuneCost(k,l))+'</button>')}).join('')+'</div>'}).join('')+'</div>';
  }else if(tab==='upg'){
   h+='<p class="tiny" style="margin-bottom:10px">Upgrades apply to every vehicle you drive.</p><div class="cards">'+UPG.map(u=>{const l=S.up[u.k];return'<div class="card"><h3>'+u.n+'</h3><p>'+u.d+'</p><div class="pips">'+[0,1,2,3].map(i=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</div><div class="row">'+(l>=4?'<span class="tag2">Maxed</span>':'<button class="btn sm" data-up="'+u.k+'" '+(S.money<UCOST[l]?'disabled':'')+'>Level '+(l+1)+' · '+fmt$(UCOST[l])+'</button>')+'</div></div>'}).join('')+'</div>';
  }else{
@@ -1631,6 +1663,7 @@ function garage(tab){
  w.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;persist();garage('fleet')});
  w.querySelectorAll('[data-haul]').forEach(b=>b.onclick=()=>{if(S.money>=HAUL_COST&&(S.haul||1)<HAUL_MAX){S.money-=HAUL_COST;S.haul=(S.haul||1)+1;persist();sfx('cash');garage('fleet')}});
  w.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(S.money>=VEH[k].p){S.money-=VEH[k].p;S.owned.push(k);if(k==='loader')S.haul=Math.max(S.haul||0,1);S.sel=k;persist();sfx('cash');garage('fleet')}});
+ w.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>{const k=b.dataset.tv,u=b.dataset.tk;S.vt=S.vt||{};const t=S.vt[k]=S.vt[k]||{};const l=t[u]||0,c=tuneCost(k,l);if(l<TMAX&&S.money>=c){S.money-=c;t[u]=l+1;persist();sfx('cash');garage('tune')}});
  w.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,l=S.up[k];if(l<4&&S.money>=UCOST[l]){S.money-=UCOST[l];S.up[k]++;persist();sfx('cash');garage('upg')}});
  if($('cMinus')){$('cMinus').onclick=()=>{br.crew=Math.max(0,br.crew-1);persist();garage('brief')};$('cPlus').onclick=()=>{br.crew=Math.min(maxCrew,br.crew+1);persist();garage('brief')}}
  $('gMenu').onclick=()=>title();if($('gSites'))$('gSites').onclick=()=>cityPick('move');if($('gBonus'))$('gBonus').onclick=()=>bonusStart(true);if($('gMove'))$('gMove').onclick=()=>cityPick('move');
@@ -1644,9 +1677,11 @@ function endShift(){
 function results(){
  const L=G.L,avg=G.apN?G.apS/G.apN:G.ap;
  let stars=avg>=85?5:avg>=72?4:avg>=58?3:avg>=42?2:1;if(G.fired)stars=1;
- const mlt=G.mult||1,base=(300+S.day*20)*mlt,perf=Math.max(-300*mlt,Math.round((avg-50)*14*mlt));
+ const mtn=C.style==='mountain',mf=G.mfrac||0;if(mtn)stars=mf>=.9?5:mf>=.75?4:mf>=.5?3:mf>=.25?2:1;
+ const mlt=G.mult||1,base=(300+S.day*20)*mlt,perf=mtn?0:Math.max(-300*mlt,Math.round((avg-50)*14*mlt)),mpay=mtn?Math.round(30000*Math.pow(mf,1.15)/10)*10:0;
+ if(mtn){S.mtnBest=Math.max(S.mtnBest||0,mf);if(mf>=.75){S.mtnClears=(S.mtnClears||0)+1}}
  let ctr=0,ctrPen=0;const crows=G.contracts.map(c=>{const ok=c.done||c.frac>=.85;if(ok)ctr+=c.pay;else ctrPen+=150;return[c.lot.n+(ok?' ✓':' ✗'),ok?c.pay:-150]});
- const rows=[['Base wage',base],['Performance ('+Math.round(avg)+' avg approval)',perf],['Piecework (net snow off roads)',Math.round(L.piece*mlt)],['Dispatch calls ('+G.jdone+' done, '+G.jfail+' missed)',Math.round(L.jobs)],...crows,['Street-cleared bonuses ('+G.cleared+')',Math.round(L.bonus)],['Salting bonus ('+Math.round(G.saltC/50)+' road blocks salted)',Math.round(L.saltB)],['Ice melted off roads',Math.round(L.iceB)],['Snow emergency tickets ('+G.tickets+' cars plowed in)',Math.round(L.tickets)],['Insurance from drivers who hit you ('+G.insN+')',Math.round(L.ins)],['Driver tips ('+G.freed+' cars freed)',Math.round(L.tips)],...(G.goals||[]).map(id=>{const g=GOALS.find(x=>x.id===id);const ok=!G.fired&&g.chk(G);return['Goal: '+g.n+(ok?' ✓':' ✗'),ok?g.pay*mlt:0]}).filter(r=>r[1]),['Snow dump',Math.round(L.dump)],['Crew wages',-L.crew],['Fuel',-Math.round(L.fuel)],['Salt',-Math.round(L.salt)],['Repairs and towing',-Math.round(L.repair)],['Damage claims',-Math.round(L.claims)],['Flights landed ('+G.landed+')',Math.round(L.flights)],['Fines: diversions and runway incursions',-Math.round(L.fines)],['Tow fees',-Math.round(L.tow)]].filter(r=>r[1]!==0||r[0]==='Base wage');
+ const rows=[['Base wage',base],...(mtn?[['Mountain pass opened ('+Math.round(mf*100)+'%, best '+Math.round((S.mtnBest||0)*100)+'%)',mpay]]:[]),['Performance ('+Math.round(avg)+' avg approval)',perf],['Piecework (net snow off roads)',Math.round(L.piece*mlt)],['Dispatch calls ('+G.jdone+' done, '+G.jfail+' missed)',Math.round(L.jobs)],...crows,['Street-cleared bonuses ('+G.cleared+')',Math.round(L.bonus)],['Salting bonus ('+Math.round(G.saltC/50)+' road blocks salted)',Math.round(L.saltB)],['Ice melted off roads',Math.round(L.iceB)],['Snow emergency tickets ('+G.tickets+' cars plowed in)',Math.round(L.tickets)],['Insurance from drivers who hit you ('+G.insN+')',Math.round(L.ins)],['Driver tips ('+G.freed+' cars freed)',Math.round(L.tips)],...(G.goals||[]).map(id=>{const g=GOALS.find(x=>x.id===id);const ok=!G.fired&&g.chk(G);return['Goal: '+g.n+(ok?' ✓':' ✗'),ok?g.pay*mlt:0]}).filter(r=>r[1]),['Snow dump',Math.round(L.dump)],['Crew wages',-L.crew],['Fuel',-Math.round(L.fuel)],['Salt',-Math.round(L.salt)],['Repairs and towing',-Math.round(L.repair)],['Damage claims',-Math.round(L.claims)],['Flights landed ('+G.landed+')',Math.round(L.flights)],['Fines: diversions and runway incursions',-Math.round(L.fines)],['Tow fees',-Math.round(L.tow)]].filter(r=>r[1]!==0||r[0]==='Base wage');
  const total=rows.reduce((a,r)=>a+r[1],0);
  const tons=G.moved*.00288;
  const prevRank=rankOf(S.rep);
